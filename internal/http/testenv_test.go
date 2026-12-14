@@ -19,6 +19,7 @@ import (
 	"github.com/rzhbadhon/teamboard/internal/db"
 	"github.com/rzhbadhon/teamboard/internal/service"
 	"github.com/rzhbadhon/teamboard/internal/store"
+	"github.com/rzhbadhon/teamboard/internal/week"
 )
 
 const (
@@ -60,7 +61,16 @@ func newTestEnv(t *testing.T, configure ...func(*config.Config)) *testEnv {
 		t.Fatalf("migrate: %v", err)
 	}
 
-	svc := service.New(cfg, conn)
+	loc, err := cfg.Location()
+	if err != nil {
+		t.Fatalf("location: %v", err)
+	}
+	wk, err := week.New(loc, cfg.WeekStart, cfg.WorkDays)
+	if err != nil {
+		t.Fatalf("week config: %v", err)
+	}
+	svc := service.New(cfg, conn, wk)
+
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	webFS := fstest.MapFS{
 		"index.html":    &fstest.MapFile{Data: []byte("<!doctype html><title>Teamboard</title>")},

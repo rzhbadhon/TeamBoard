@@ -121,6 +121,23 @@ React tooling sets style attributes), `X-Content-Type-Options: nosniff`,
 `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and HSTS when running
 production with secure cookies.
 
+## Tasks, weeks and status flow
+
+- A task belongs to a team and an assignee of that team. `week_start` is the
+  start date of the task's week: the week of its due date, or the week it was
+  created without one.
+- Week rules live in `internal/week`: configurable week start (Sunday by
+  default), working days (Sun–Thu), and overdue = due date strictly before
+  today in the configured time zone and status ≠ done.
+- Board and My Week lists show the selected week plus unfinished tasks from
+  earlier weeks (carry-over). Finished tasks from earlier weeks disappear.
+- Statuses: `todo → doing → blocked/review → done`. A move to `blocked`
+  requires a reason, `done` is only reached through approval of a `review`
+  task by the team's lead or an admin, and reopening a done task is reserved
+  for leads/admins.
+- Every status change, assignment and edit is written to the `activity`
+  table and shown in the task drawer.
+
 ## Testing
 
 - Go: unit tests per package and HTTP integration tests with `httptest`
@@ -132,7 +149,7 @@ production with secure cookies.
 ## Phases
 
 This document describes the final shape; the project is built phase by
-phase. Phase 1 (this version) contains the foundation, auth, policy, People
-and Teams management and the app shell. Tasks and the board arrive in Phase
-2, the dashboard, announcements and notifications in Phase 3, and packaging
-in Phase 4-5. See `docs/PLAN.md`.
+phase. Phases 1–2 are implemented: foundation, auth, policy, People and Teams
+management, the app shell, tasks, the team board and My Week. The dashboard,
+announcements and notifications arrive in Phase 3, and packaging in Phase
+4-5. See `docs/PLAN.md`.

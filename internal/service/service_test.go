@@ -10,6 +10,7 @@ import (
 	"github.com/rzhbadhon/teamboard/internal/config"
 	"github.com/rzhbadhon/teamboard/internal/db"
 	"github.com/rzhbadhon/teamboard/internal/policy"
+	"github.com/rzhbadhon/teamboard/internal/week"
 )
 
 func newTestServices(t *testing.T) *Services {
@@ -24,7 +25,15 @@ func newTestServices(t *testing.T) *Services {
 	if err := db.Migrate(conn); err != nil {
 		t.Fatalf("migrate: %v", err)
 	}
-	return New(cfg, conn)
+	loc, err := cfg.Location()
+	if err != nil {
+		t.Fatalf("location: %v", err)
+	}
+	wk, err := week.New(loc, cfg.WeekStart, cfg.WorkDays)
+	if err != nil {
+		t.Fatalf("week config: %v", err)
+	}
+	return New(cfg, conn, wk)
 }
 
 func TestValidateUsername(t *testing.T) {
@@ -74,6 +83,9 @@ func TestSeedDemoIsIdempotent(t *testing.T) {
 	if len(first.Teams) != 3 || len(first.Users) != 6 {
 		t.Fatalf("unexpected seed result: %+v", first)
 	}
+	if first.Tasks != 30 {
+		t.Fatalf("seeded tasks = %d, want 30", first.Tasks)
+	}
 	roles := map[policy.Role]bool{}
 	for _, u := range first.Users {
 		roles[u.Role] = true
@@ -90,6 +102,9 @@ func TestSeedDemoIsIdempotent(t *testing.T) {
 	second, err := s.SeedDemo(ctx)
 	if err != nil {
 		t.Fatalf("second seed: %v", err)
+	}
+	if second.Tasks != 0 {
+		t.Errorf("second seed should not add tasks, got %d", second.Tasks)
 	}
 	for _, u := range second.Users {
 		if u.Created {

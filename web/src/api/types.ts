@@ -29,6 +29,68 @@ export interface AuthResponse {
   csrf_token: string
 }
 
+export type TaskStatus = 'todo' | 'doing' | 'blocked' | 'review' | 'done'
+export type TaskPriority = 'low' | 'normal' | 'high'
+
+export interface Task {
+  id: number
+  team_id: number
+  team_name: string
+  assignee_id: number
+  assignee_name: string
+  created_by: number
+  title: string
+  description: string
+  priority: TaskPriority
+  status: TaskStatus
+  blocked_reason: string
+  due_date: string | null
+  week_start: string
+  created_at: string
+  updated_at: string
+  done_at: string | null
+  overdue: boolean
+}
+
+export interface TaskComment {
+  id: number
+  task_id: number
+  author_id: number
+  author_name: string
+  body: string
+  created_at: string
+}
+
+export interface TaskActivity {
+  id: number
+  task_id: number
+  actor_id: number
+  actor_name: string
+  action: string
+  field: string
+  old_value: string
+  new_value: string
+  created_at: string
+}
+
+export interface TaskDetails {
+  task: Task
+  comments: TaskComment[]
+  activity: TaskActivity[]
+}
+
+export interface TasksResponse {
+  tasks: Task[]
+}
+
+export interface TaskResponse {
+  task: Task
+}
+
+export interface PeopleResponse {
+  people: User[]
+}
+
 export interface UsersResponse {
   users: User[]
 }

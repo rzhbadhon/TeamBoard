@@ -27,6 +27,7 @@ import (
 	"github.com/rzhbadhon/teamboard/internal/db"
 	httpapi "github.com/rzhbadhon/teamboard/internal/http"
 	"github.com/rzhbadhon/teamboard/internal/service"
+	"github.com/rzhbadhon/teamboard/internal/week"
 	"github.com/rzhbadhon/teamboard/web"
 )
 
@@ -100,6 +101,19 @@ func loadAndMigrate() (config.Config, *sql.DB, error) {
 	return cfg, conn, nil
 }
 
+// newServices builds the service container (including the week rules).
+func newServices(cfg config.Config, conn *sql.DB) (*service.Services, error) {
+	loc, err := cfg.Location()
+	if err != nil {
+		return nil, err
+	}
+	wk, err := week.New(loc, cfg.WeekStart, cfg.WorkDays)
+	if err != nil {
+		return nil, err
+	}
+	return service.New(cfg, conn, wk), nil
+}
+
 func serveCommand(args []string) error {
 	fs := flag.NewFlagSet("serve", flag.ContinueOnError)
 	if err := fs.Parse(args); err != nil {
@@ -112,7 +126,10 @@ func serveCommand(args []string) error {
 	defer func() { _ = conn.Close() }()
 
 	logger := newLogger(cfg)
-	svc := service.New(cfg, conn)
+	svc, err := newServices(cfg, conn)
+	if err != nil {
+		return err
+	}
 
 	webFS, err := web.Dist()
 	if err != nil {
@@ -218,7 +235,10 @@ func createAdminCommand(args []string) error {
 		*password = first
 	}
 
-	svc := service.New(cfg, conn)
+	svc, err := newServices(cfg, conn)
+	if err != nil {
+		return err
+	}
 	admin, err := svc.EnsureFirstAdmin(context.Background(), *username, *displayName, *password)
 	if err != nil {
 		return err
@@ -238,12 +258,16 @@ func seedCommand(args []string) error {
 	}
 	defer func() { _ = conn.Close() }()
 
-	svc := service.New(cfg, conn)
+	svc, err := newServices(cfg, conn)
+	if err != nil {
+		return err
+	}
 	result, err := svc.SeedDemo(context.Background())
 	if err != nil {
 		return err
 	}
 	fmt.Println("demo teams:", strings.Join(result.Teams, ", "))
+	fmt.Println("demo tasks created:", result.Tasks, "(existing tasks are kept)")
 	fmt.Println("demo accounts (password: " + result.Password + "):")
 	for _, u := range result.Users {
 		team := u.Team

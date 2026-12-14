@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+### Added
+
+- Tasks, comments and activity tables with sqlc queries and a goose migration.
+- `internal/week`: week start, work days and overdue rules with time-zone edge
+  tests.
+- Task API: list (filters + carry-over), create, details, edit, delete, status
+  change, approve and comments.
+- Permission enforcement for every task action: blocked needs a reason,
+  members cannot set Done, Review → Done only by the team's lead or an admin.
+- Team board: five columns, drag-and-drop on desktop, status select on mobile,
+  filters by team, person and week, and a New task dialog.
+- My Week page: this week's tasks plus carried-over work, with one-click
+  status changes.
+- Task details drawer: fields, edit form, status actions, approval, comments
+  and activity history.
+- Overdue and carry-over badges.
+- Demo seed of 30 fake tasks across every status, including blocked and
+  overdue examples.
+- `docs/API.md` covering the whole API.
+
+### Changed
+
+- `service.New` now receives the week configuration.
+- Admin and viewer navigation includes the read-only team board.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added
@@ -23,13 +50,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   page (create, rename).
 - React + Vite + TypeScript frontend with design tokens, self-hosted fonts,
   role-based sidebar layout and embedded production build.
-- Demo seed data: teams Development, Interns, Operations and one community of
-  fake accounts per role.
+- Demo seed data: teams Development, Interns, Operations and fake accounts
+  covering every role.
 - Open-source files: README, AGPL-3.0 license, contributing guide, code of
   conduct, security policy, issue/PR templates, editor config.
 - Taskfile, GitHub Actions CI (Go lint/vet/test, govulncheck, frontend
   lint/typecheck/test/build) and Dependabot.
 - `docs/ARCHITECTURE.md` and the Phase 1 report.
 
-[Unreleased]: https://github.com/rzhbadhon/TeamBoard/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/rzhbadhon/TeamBoard/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/rzhbadhon/TeamBoard/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/rzhbadhon/TeamBoard/releases/tag/v0.1.0

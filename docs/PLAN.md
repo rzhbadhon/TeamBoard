@@ -223,17 +223,17 @@ Tables: `users, teams, sessions, tasks, comments, attachments, activity, announc
 **Done when:** fresh clone → `task dev` → each demo role can log in; CI green.
 
 ### Phase 2 — Tasks and board  (`v0.2.0`)
-- [ ] Tables: tasks, comments, activity
-- [ ] `internal/week`: week start, work days, overdue + tests (incl. time zone edges)
-- [ ] Task API: create, edit, assign, delete, change status, approve
-- [ ] Blocked requires reason; Member cannot set Done; Review → Done only by Lead/Admin
-- [ ] Team board: 5 columns, drag-and-drop, mobile status buttons, filters (person, week), New task
-- [ ] My Week page
-- [ ] Task details panel: fields, comments, activity history
-- [ ] Carry over and overdue badges
-- [ ] Permission tests for all task actions (allowed + forbidden)
-- [ ] Seed ~30 fake tasks across statuses, some blocked and overdue
-- [ ] `docs/API.md` for task endpoints
+- [x] Tables: tasks, comments, activity
+- [x] `internal/week`: week start, work days, overdue + tests (incl. time zone edges)
+- [x] Task API: create, edit, assign, delete, change status, approve
+- [x] Blocked requires reason; Member cannot set Done; Review → Done only by Lead/Admin
+- [x] Team board: 5 columns, drag-and-drop, mobile status buttons, filters (person, week), New task
+- [x] My Week page
+- [x] Task details panel: fields, comments, activity history
+- [x] Carry over and overdue badges
+- [x] Permission tests for all task actions (allowed + forbidden)
+- [x] Seed ~30 fake tasks across statuses, some blocked and overdue
+- [x] `docs/API.md` for task endpoints
 
 **Done when:** lead assigns → member moves to Review → lead approves to Done, in UI and in tests.
 

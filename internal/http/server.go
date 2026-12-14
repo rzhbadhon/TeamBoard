@@ -62,6 +62,23 @@ func New(cfg config.Config, svc *service.Services, webFS fs.FS, logger *slog.Log
 			teams.POST("", s.requireAdmin(), s.requireCSRF(), s.createTeam)
 			teams.PATCH("/:id", s.requireAdmin(), s.requireCSRF(), s.renameTeam)
 		}
+
+		people := api.Group("/people", s.requireAuth(), s.requirePasswordChanged())
+		{
+			people.GET("", s.listPeople)
+		}
+
+		tasks := api.Group("/tasks", s.requireAuth(), s.requirePasswordChanged())
+		{
+			tasks.GET("", s.listTasks)
+			tasks.POST("", s.requireCSRF(), s.createTask)
+			tasks.GET("/:id", s.getTask)
+			tasks.PATCH("/:id", s.requireCSRF(), s.updateTask)
+			tasks.DELETE("/:id", s.requireCSRF(), s.deleteTask)
+			tasks.POST("/:id/status", s.requireCSRF(), s.changeTaskStatus)
+			tasks.POST("/:id/approve", s.requireCSRF(), s.approveTask)
+			tasks.POST("/:id/comments", s.requireCSRF(), s.addComment)
+		}
 	}
 
 	s.serveFrontend(r)

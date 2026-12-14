@@ -8,6 +8,25 @@ import (
 	"time"
 )
 
+type Activity struct {
+	ID        int64
+	TaskID    int64
+	ActorID   int64
+	Action    string
+	Field     string
+	OldValue  string
+	NewValue  string
+	CreatedAt time.Time
+}
+
+type Comment struct {
+	ID        int64
+	TaskID    int64
+	AuthorID  int64
+	Body      string
+	CreatedAt time.Time
+}
+
 type Session struct {
 	ID        string
 	UserID    int64
@@ -20,6 +39,23 @@ type Setting struct {
 	Key       string
 	Value     string
 	UpdatedAt time.Time
+}
+
+type Task struct {
+	ID            int64
+	TeamID        int64
+	AssigneeID    int64
+	CreatedBy     int64
+	Title         string
+	Description   string
+	Priority      string
+	Status        string
+	BlockedReason string
+	DueDate       *string
+	WeekStart     string
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+	DoneAt        *time.Time
 }
 
 type Team struct {

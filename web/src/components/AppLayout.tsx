@@ -15,11 +15,13 @@ function navItems(role: Role): NavItem[] {
   switch (role) {
     case 'admin':
       items.push({ to: '/overview', label: strings.nav.overview })
+      items.push({ to: '/board', label: strings.nav.board })
       items.push({ to: '/people', label: strings.nav.people })
       items.push({ to: '/teams', label: strings.nav.teams })
       break
     case 'viewer':
       items.push({ to: '/overview', label: strings.nav.overview })
+      items.push({ to: '/board', label: strings.nav.board })
       break
     case 'lead':
       items.push({ to: '/board', label: strings.nav.board })

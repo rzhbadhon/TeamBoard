@@ -9,6 +9,7 @@ import (
 	"github.com/rzhbadhon/teamboard/internal/auth"
 	"github.com/rzhbadhon/teamboard/internal/policy"
 	"github.com/rzhbadhon/teamboard/internal/store"
+	"github.com/rzhbadhon/teamboard/internal/week"
 )
 
 // DemoPassword is the password of every seeded demo account. The accounts
@@ -28,6 +29,7 @@ type SeedUser struct {
 type SeedResult struct {
 	Teams    []string
 	Users    []SeedUser
+	Tasks    int
 	Password string
 }
 
@@ -109,5 +111,137 @@ func (s *Services) SeedDemo(ctx context.Context) (SeedResult, error) {
 	}); err != nil {
 		return SeedResult{}, Internal(err)
 	}
+
+	createdTasks, err := s.seedDemoTasks(ctx, now, teamIDs)
+	if err != nil {
+		return SeedResult{}, err
+	}
+	result.Tasks = createdTasks
 	return result, nil
+}
+
+// demoTasks is the fixed demo workload. DueOffset is days relative to today;
+// nil means no due date. Statuses cover every board column, with blocked and
+// overdue examples.
+var demoTasks = []struct {
+	Title         string
+	Team          string
+	Assignee      string
+	Status        string
+	Priority      string
+	DueOffset     *int
+	BlockedReason string
+}{
+	{"Set up the staging environment", "Development", "member", "todo", "high", intPtr(3), ""},
+	{"Design the login page", "Development", "member", "doing", "normal", intPtr(1), ""},
+	{"Fix session cookie bug", "Development", "member", "blocked", "high", intPtr(-2), "Waiting for reverse-proxy access"},
+	{"Write API docs for tasks", "Development", "lead", "review", "normal", intPtr(0), ""},
+	{"Migrate CI to the new runner", "Development", "lead", "done", "normal", intPtr(-6), ""},
+	{"Review the backup script", "Development", "member", "todo", "normal", nil, ""},
+	{"Add pagination to task list", "Development", "member", "doing", "low", intPtr(5), ""},
+	{"Update dependency lockfile", "Development", "member", "done", "low", intPtr(-1), ""},
+	{"Investigate slow dashboard query", "Development", "member", "blocked", "high", intPtr(-4), "Needs database profiling"},
+	{"Prepare release notes 0.2", "Development", "lead", "review", "normal", intPtr(2), ""},
+	{"Refactor policy tests", "Development", "member", "todo", "normal", nil, ""},
+	{"Upgrade Go toolchain", "Development", "lead", "done", "high", intPtr(-8), ""},
+	{"Learn the codebase tour", "Interns", "intern", "doing", "normal", intPtr(1), ""},
+	{"Write first unit test", "Interns", "intern", "review", "low", intPtr(0), ""},
+	{"Fix typo in README", "Interns", "intern", "done", "low", intPtr(-3), ""},
+	{"Shadow a support call", "Interns", "intern", "todo", "normal", intPtr(4), ""},
+	{"Build a sample board screen", "Interns", "intern", "blocked", "normal", intPtr(-1), "Waiting for design assets"},
+	{"Read the auth package", "Interns", "intern", "todo", "low", nil, ""},
+	{"Add Bengali strings draft", "Interns", "intern", "doing", "normal", intPtr(6), ""},
+	{"Pair on migration debugging", "Interns", "intern", "review", "high", intPtr(0), ""},
+	{"Draft the onboarding checklist", "Operations", "ops", "todo", "normal", intPtr(2), ""},
+	{"Inventory office laptops", "Operations", "ops", "doing", "low", intPtr(1), ""},
+	{"Renew the domain name", "Operations", "ops", "done", "high", intPtr(-5), ""},
+	{"Update the backup rotation", "Operations", "ops", "blocked", "high", intPtr(-3), "Need server access"},
+	{"Schedule the team offsite", "Operations", "ops", "review", "normal", intPtr(3), ""},
+	{"Audit user accounts", "Operations", "ops", "todo", "normal", nil, ""},
+	{"Write the incident template", "Operations", "ops", "done", "normal", intPtr(-2), ""},
+	{"Clean up demo data", "Operations", "ops", "doing", "low", intPtr(0), ""},
+	{"Document the deploy steps", "Operations", "ops", "todo", "normal", intPtr(7), ""},
+	{"Test the restore script", "Operations", "ops", "done", "high", intPtr(-7), ""},
+}
+
+func intPtr(v int) *int { return &v }
+
+// seedDemoTasks inserts the demo workload only when the tasks table is empty,
+// so it never touches real data.
+func (s *Services) seedDemoTasks(ctx context.Context, now time.Time, teamIDs map[string]int64) (int, error) {
+	count, err := s.Q.CountTasks(ctx)
+	if err != nil {
+		return 0, Internal(err)
+	}
+	if count > 0 {
+		return 0, nil
+	}
+
+	userRows, err := s.Q.ListUsers(ctx)
+	if err != nil {
+		return 0, Internal(err)
+	}
+	byUsername := make(map[string]store.User, len(userRows))
+	for _, u := range userRows {
+		byUsername[u.Username] = u
+	}
+	today, err := s.Week.ParseDate(s.Week.Today(now))
+	if err != nil {
+		return 0, Internal(err)
+	}
+
+	created := 0
+	for i, demo := range demoTasks {
+		teamID, ok := teamIDs[demo.Team]
+		if !ok {
+			continue
+		}
+		assignee, ok := byUsername[demo.Assignee]
+		if !ok {
+			continue
+		}
+		var due *string
+		weekStart := s.Week.Key(now)
+		if demo.DueOffset != nil {
+			d := today.AddDate(0, 0, *demo.DueOffset).Format(week.DateLayout)
+			due = &d
+			if weekStart, err = s.Week.KeyForDate(d); err != nil {
+				return 0, Internal(err)
+			}
+		}
+		createdAt := now.Add(-time.Duration(i) * time.Hour)
+		var doneAt *time.Time
+		if demo.Status == "done" {
+			t := createdAt.Add(2 * time.Hour)
+			doneAt = &t
+		}
+		task, err := s.Q.CreateTask(ctx, store.CreateTaskParams{
+			TeamID:        teamID,
+			AssigneeID:    assignee.ID,
+			CreatedBy:     assignee.ID,
+			Title:         demo.Title,
+			Description:   "Demo task for the Teamboard seed data.",
+			Priority:      demo.Priority,
+			Status:        demo.Status,
+			BlockedReason: demo.BlockedReason,
+			DueDate:       due,
+			WeekStart:     weekStart,
+			CreatedAt:     createdAt,
+			UpdatedAt:     createdAt,
+		})
+		if err != nil {
+			return 0, Internal(err)
+		}
+		_ = s.Q.CreateActivity(ctx, store.CreateActivityParams{
+			TaskID: task.ID, ActorID: assignee.ID, Action: "created", CreatedAt: createdAt,
+		})
+		if doneAt != nil {
+			_ = s.Q.CreateActivity(ctx, store.CreateActivityParams{
+				TaskID: task.ID, ActorID: assignee.ID, Action: "status", Field: "status",
+				OldValue: "todo", NewValue: "done", CreatedAt: *doneAt,
+			})
+		}
+		created++
+	}
+	return created, nil
 }

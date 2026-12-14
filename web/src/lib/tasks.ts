@@ -1,0 +1,113 @@
+import type { Task, TaskStatus, User } from '../api/types'
+
+export const taskStatuses: TaskStatus[] = ['todo', 'doing', 'blocked', 'review', 'done']
+
+/** Client mirror of the server policy (server always has the last word). */
+export function canEditTask(user: User, task: Task): boolean {
+  if (user.role === 'admin') return true
+  return user.role === 'lead' && user.team_id !== null && user.team_id === task.team_id
+}
+
+export function canCreateTask(user: User, teamId: number | null): boolean {
+  if (user.role === 'admin') return true
+  return user.role === 'lead' && teamId !== null && user.team_id === teamId
+}
+
+export function canChangeStatus(user: User, task: Task, to: TaskStatus): boolean {
+  if (to === 'done') return false // done goes through approval
+  if (task.status === 'done' && user.role === 'member') return false // reopening is for leads/admins
+  switch (user.role) {
+    case 'admin':
+      return true
+    case 'lead':
+      return user.team_id !== null && user.team_id === task.team_id
+    case 'member':
+      return task.assignee_id === user.id
+    default:
+      return false
+  }
+}
+
+export function canApprove(user: User, task: Task): boolean {
+  if (task.status !== 'review') return false
+  if (user.role === 'admin') return true
+  return user.role === 'lead' && user.team_id !== null && user.team_id === task.team_id
+}
+
+export function canComment(user: User, task: Task): boolean {
+  switch (user.role) {
+    case 'admin':
+    case 'viewer':
+      return true
+    case 'lead':
+      return user.team_id !== null && user.team_id === task.team_id
+    case 'member':
+      return task.assignee_id === user.id
+    default:
+      return false
+  }
+}
+
+export function canDeleteTask(user: User, task: Task): boolean {
+  return canEditTask(user, task)
+}
+
+/** Statuses the user may move the task to right now (excluding done). */
+export function nextStatuses(user: User, task: Task): TaskStatus[] {
+  return taskStatuses.filter((s) => s !== task.status && s !== 'done' && canChangeStatus(user, task, s))
+}
+
+export function groupByStatus(tasks: Task[]): Record<TaskStatus, Task[]> {
+  const groups: Record<TaskStatus, Task[]> = { todo: [], doing: [], blocked: [], review: [], done: [] }
+  for (const task of tasks) {
+    groups[task.status].push(task)
+  }
+  return groups
+}
+
+/** A task carries over when it is unfinished and from an earlier week. */
+export function isCarriedOver(task: Task, weekStart: string): boolean {
+  return task.week_start < weekStart && task.status !== 'done'
+}
+
+/** Local YYYY-MM-DD string (used to seed filters with today). */
+export function todayString(now: Date = new Date()): string {
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+
+/** Start (YYYY-MM-DD) of the week containing date, for a given week start day. */
+export function startOfWeek(date: string, weekStart: string): string {
+  const index = dayNames.indexOf(weekStart)
+  if (index < 0) return date
+  const d = new Date(`${date}T00:00:00`)
+  if (Number.isNaN(d.getTime())) return date
+  const delta = (d.getDay() - index + 7) % 7
+  d.setDate(d.getDate() - delta)
+  return todayString(d)
+}
+
+/** Human-friendly short date, e.g. "18 Dec 2026". */
+export function formatDate(value: string | null): string {
+  if (!value) return ''
+  const date = new Date(`${value.slice(0, 10)}T00:00:00`)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+/** Human-friendly timestamp, e.g. "14 Dec 2026, 10:05". */
+export function formatDateTime(value: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}

@@ -1,0 +1,210 @@
+# API
+
+Teamboard's JSON API is versioned under `/api/v1`. The same Go binary serves
+this API and the React frontend.
+
+## Conventions
+
+- Requests and responses are JSON (`Content-Type: application/json`).
+- Authentication uses the `teamboard_session` cookie (HttpOnly, SameSite=Lax,
+  `Secure` in production). `POST /auth/login` sets it.
+- Every state-changing request (`POST`, `PATCH`, `DELETE`) must send the
+  session-bound CSRF token in the `X-CSRF-Token` header. `/auth/me` and the
+  login response return it.
+- Errors always have this shape:
+
+```json
+{ "error": { "code": "validation_error", "message": "the title is required" } }
+```
+
+| Code | HTTP status |
+| --- | --- |
+| `invalid_credentials`, `unauthorized` | 401 |
+| `forbidden`, `invalid_csrf_token`, `password_change_required` | 403 |
+| `not_found` | 404 |
+| `conflict` | 409 |
+| `validation_error` | 400 |
+| `rate_limited` | 429 (+ `Retry-After`) |
+| `internal_error` | 500 |
+
+- The user object is always the safe view: `id, username, display_name,
+  role, team_id, team_name, must_change_password, disabled, created_at`.
+  Password hashes are never returned.
+- Roles: `admin`, `lead`, `member`, `viewer`. Task statuses: `todo`, `doing`,
+  `blocked`, `review`, `done`. Priorities: `low`, `normal`, `high`.
+- Dates are `YYYY-MM-DD`; timestamps are RFC 3339 UTC.
+
+## Health
+
+`GET /healthz` → `200 {"status":"ok"}` (no auth, outside `/api/v1`).
+
+## Meta
+
+`GET /api/v1/meta` (public) → `{ "app_name", "timezone", "week_start", "work_days" }`.
+
+## Auth
+
+### POST /api/v1/auth/login
+
+```json
+{ "username": "lead", "password": "DemoPass1234" }
+```
+
+→ `200`
+
+```json
+{
+  "user": { "id": 2, "username": "lead", "role": "lead", "...": "..." },
+  "csrf_token": "…"
+}
+```
+
+Sets the session cookie. Rate limited per IP + username (10 attempts / 15 min
+by default) → `429` with `Retry-After`. Invalid credentials, unknown user or a
+disabled account → `401 invalid_credentials`.
+
+### GET /api/v1/auth/me
+
+Requires the session cookie. → `200 { "user": …, "csrf_token": … }` or `401`.
+
+### POST /api/v1/auth/logout
+
+Requires auth + CSRF. Deletes the session and clears the cookie → `204`.
+
+### POST /api/v1/auth/change-password
+
+Requires auth + CSRF.
+
+```json
+{ "current_password": "old-password", "new_password": "at-least-10-chars" }
+```
+
+→ `204`. Clears `must_change_password` and signs out the user's other
+sessions. While `must_change_password` is true, every other endpoint answers
+`403 password_change_required`.
+
+## People
+
+### GET /api/v1/people
+
+Any signed-in user. Returns the people they may pick in the UI:
+everyone for admins and viewers, only their own team for leads and members.
+Disabled accounts are excluded. → `{ "people": [ … ] }`
+
+## Teams
+
+- `GET /api/v1/teams` → `{ "teams": [{ "id": 1, "name": "Development" }] }`.
+  Admins and viewers see every team; leads and members see only their own.
+- `POST /api/v1/teams` (admin, CSRF) `{ "name": "Operations" }` → `201`.
+- `PATCH /api/v1/teams/:id` (admin, CSRF) `{ "name": "Ops" }` → `200`.
+
+## Users (admin only)
+
+- `GET /api/v1/users` → `{ "users": [ … ] }` (includes disabled accounts).
+- `POST /api/v1/users` (CSRF):
+
+```json
+{
+  "username": "newperson",
+  "display_name": "New Person",
+  "password": "temporary-password",
+  "role": "member",
+  "team_id": 1
+}
+```
+
+→ `201`. Leads and members need `team_id`; admins and viewers must not have a
+team. The new user must change the password on first login.
+
+- `PATCH /api/v1/users/:id` (CSRF) `{ "display_name", "role", "team_id" }` →
+  `200 { "user": … }`. The last enabled admin cannot be demoted.
+- `POST /api/v1/users/:id/reset-password` (CSRF)
+  `{ "new_password": "…" }` → `204`. Forces a change and kills the user's
+  sessions.
+- `POST /api/v1/users/:id/disable` / `enable` (CSRF) → `200 { "user": … }`.
+  Hitting `:id` with an invalid number → `400`; unknown user → `404`.
+
+## Tasks
+
+### GET /api/v1/tasks
+
+Query parameters (all optional): `team_id`, `assignee_id`, `status`,
+`week` (any date inside the wanted week, `YYYY-MM-DD`).
+
+Scope is always enforced: members get only their own tasks, leads only their
+team's, admins and viewers everything. The week filter returns that week's
+tasks **plus unfinished carry-over tasks from earlier weeks**.
+
+→ `200 { "tasks": [ … ] }`
+
+### POST /api/v1/tasks
+
+Lead of the team or admin, CSRF.
+
+```json
+{
+  "team_id": 1,
+  "assignee_id": 3,
+  "title": "Write the docs",
+  "description": "Optional",
+  "priority": "high",
+  "due_date": "2026-12-18"
+}
+```
+
+→ `201 { "task": … }`. The assignee must belong to the task's team. The task's
+week is the week of the due date (or of today without one).
+
+### GET /api/v1/tasks/:id
+
+Visible to its team's lead, its assignee, admins and viewers.
+
+```json
+{
+  "task": { … },
+  "comments": [{ "id": 1, "author_name": "Demo Lead", "body": "…", "created_at": "…" }],
+  "activity": [{ "id": 1, "actor_name": "Demo Lead", "action": "status", "field": "status", "old_value": "review", "new_value": "done", "created_at": "…" }]
+}
+```
+
+### PATCH /api/v1/tasks/:id
+
+Lead of the team or admin, CSRF. Full replacement of editable fields:
+`{ "title", "description", "priority", "assignee_id", "due_date" }`
+(`due_date` may be `null`). → `200 { "task": … }`.
+
+### DELETE /api/v1/tasks/:id
+
+Lead of the team or admin, CSRF → `204`.
+
+### POST /api/v1/tasks/:id/status
+
+CSRF. `{ "status": "doing", "blocked_reason": "" }` → `200 { "task": … }`.
+
+- Members may only move their own tasks and never to `done`.
+- Moving to `blocked` requires a non-empty `blocked_reason`; leaving blocked
+  clears it.
+- `done` is rejected here: use the approve action.
+- Reopening a done task is reserved for leads and admins.
+
+### POST /api/v1/tasks/:id/approve
+
+Lead of the team or admin, CSRF. Requires status `review` → `200 { "task": … }`
+with `status: "done"` and `done_at` set.
+
+### POST /api/v1/tasks/:id/comments
+
+CSRF. Anyone who can comment on the task (admin, its team's lead, its
+assignee, viewer). `{ "body": "Looks good" }` → `201 { "comment": … }`.
+
+## Permission summary
+
+| Action | Admin | Lead | Member | Viewer |
+| --- | --- | --- | --- | --- |
+| Manage users and teams | ✅ | ❌ | ❌ | ❌ |
+| Create/edit/assign/delete tasks | all teams | own team | ❌ | ❌ |
+| Change task status | all | own team | own tasks, not to done | ❌ |
+| Approve review → done | ✅ | own team | ❌ | ❌ |
+| See tasks | all | own team | own tasks | all |
+| Comment | ✅ | own team | own tasks | ✅ |
+| Post announcements | ✅ | own team | ❌ | leads or everyone (Phase 3) |
