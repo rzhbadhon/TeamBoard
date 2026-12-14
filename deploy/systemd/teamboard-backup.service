@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Teamboard backup (keeps 14 days)
+
+[Service]
+Type=oneshot
+User=teamboard
+Group=teamboard
+Environment=TEAMBOARD_DB_PATH=/var/lib/teamboard/teamboard.db
+Environment=TEAMBOARD_UPLOAD_DIR=/var/lib/teamboard/uploads
+ExecStart=/opt/teamboard/scripts/daily-backup.sh

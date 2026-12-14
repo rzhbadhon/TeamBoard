@@ -3,7 +3,7 @@
 [![CI](https://github.com/rzhbadhon/TeamBoard/actions/workflows/ci.yml/badge.svg)](https://github.com/rzhbadhon/TeamBoard/actions/workflows/ci.yml)
 [![Go](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
-[![Status](https://img.shields.io/badge/status-early%20development-orange)](docs/PLAN.md)
+[![Status](https://img.shields.io/badge/status-v1.0.0-brightgreen)](docs/PLAN.md)
 
 > Simple, fast, self-hosted task management for small teams: leads assign
 > weekly tasks, members update them, leadership sees progress.
@@ -40,12 +40,28 @@
 - English UI; UTF-8 everywhere (Bengali works), strings centralized for
   translations.
 
-See [docs/PLAN.md](docs/PLAN.md) for the full spec and phase status.
-Phases 1–4 (foundation, auth, people/teams, tasks and board, overview,
-announcements, notifications, file uploads and packaging) are implemented.
-The API is documented in [docs/API.md](docs/API.md).
+Phases 1–5 are implemented and Teamboard is at **v1.0.0**. The API is
+documented in [docs/API.md](docs/API.md), the full spec and roadmap in
+[docs/PLAN.md](docs/PLAN.md).
 
-## Quick start
+## Install
+
+The easiest production install is one binary plus a reverse proxy:
+
+```sh
+curl -L -o teamboard https://github.com/rzhbadhon/TeamBoard/releases/latest/download/teamboard_linux_amd64.tar.gz
+tar -xzf teamboard_linux_amd64.tar.gz teamboard
+./teamboard create-admin          # interactive; no default credentials
+./teamboard serve                 # binds to 127.0.0.1:8080
+```
+
+For a permanent install with systemd, Caddy HTTPS, daily backups and an
+upgrade procedure, follow **[deploy/DEPLOY.md](deploy/DEPLOY.md)**. Check the
+server first with `./scripts/preflight.sh 8080` (read-only).
+
+Docker users: `docker compose -f deploy/docker-compose.yml up -d --build`.
+
+## Development quick start
 
 Requirements: [Go 1.26+](https://go.dev/dl/), [Node 22+](https://nodejs.org/)
 and optionally [Task](https://taskfile.dev/) and
@@ -135,11 +151,13 @@ work days, port, database path, session lifetime, …). See
 ## Project layout
 
 ```
-cmd/teamboard/   CLI entrypoint (serve, migrate, create-admin, seed)
-internal/        config, db, store, auth, policy, service, http
+cmd/teamboard/   CLI entrypoint (serve, migrate, create-admin, seed, backup)
+internal/        config, db, store, auth, policy, service, http, files, week
 migrations/      goose migrations (embedded)
 web/             React + Vite frontend (embedded build)
-docs/            plan, architecture, configuration, design, reports
+deploy/          DEPLOY.md, systemd units, Caddy example, compose file
+scripts/         backup, restore, preflight, daily backup, deploy E2E
+docs/            plan, architecture, configuration, API, design, reports
 ```
 
 More details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -148,14 +166,16 @@ More details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```sh
 task lint    # golangci-lint + frontend lint + typecheck
-task test    # go test ./... + vitest
+task test    # go test on project packages + vitest
 task generate # regenerate sqlc code after query changes
 ```
 
 ## Roadmap
 
 Email notifications, attendance and leave, time tracking, CSV/PDF reports,
-translations (Bengali first), SSO/OIDC, mobile PWA.
+Bengali translations, SSO/OIDC and mobile PWA. Details in
+[docs/PLAN.md §11](docs/PLAN.md#11-roadmap-not-now---list-in-readme-only).
+
 
 ## Contributing
 

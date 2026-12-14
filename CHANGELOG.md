@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
+### Added
+
+- `deploy/DEPLOY.md`: complete binary + systemd + Caddy + Docker install guide,
+  backup/restore, upgrade procedure and verification steps.
+- Hardened systemd unit and daily backup timer/service (14-day retention) plus
+  a cron example.
+- Caddy HTTPS example with placeholder domain and custom-port variant.
+- Read-only `scripts/preflight.sh` and a full deploy-guide E2E script; CI runs
+  it inside a clean Ubuntu container.
+- Config test asserting the default `127.0.0.1:8080` bind.
+- Polished README with install, configuration, screenshots, contributing and
+  roadmap links.
+
 ## [0.4.0] - 2026-12-14
 
 ### Added
@@ -26,7 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `goreleaser check`.
 - Skip link and small accessibility improvements.
 
-[Unreleased]: https://github.com/rzhbadhon/TeamBoard/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/rzhbadhon/TeamBoard/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/rzhbadhon/TeamBoard/releases/tag/v1.0.0
 [0.4.0]: https://github.com/rzhbadhon/TeamBoard/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/rzhbadhon/TeamBoard/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/rzhbadhon/TeamBoard/compare/v0.1.0...v0.2.0

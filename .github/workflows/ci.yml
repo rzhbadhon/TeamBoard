@@ -85,3 +85,21 @@ jobs:
           distribution: goreleaser
           version: latest
           args: check
+
+  deploy-e2e:
+    name: Deploy guide in a clean Linux container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Build the Linux binary
+        run: |
+          mkdir -p e2e
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o e2e/teamboard ./cmd/teamboard
+      - name: Run the guide end to end in a clean Ubuntu container
+        run: |
+          docker run --rm -v "$PWD":/app -w /app ubuntu:24.04 bash -c \
+            'apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null && ./scripts/e2e-deploy.sh ./e2e/teamboard'

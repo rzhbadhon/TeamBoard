@@ -264,15 +264,15 @@ Tables: `users, teams, sessions, tasks, comments, attachments, activity, announc
 **Done when:** `docker compose up` from fresh clone works; release workflow builds artifacts on a test tag; all checks green.
 
 ### Phase 5 — Self-hosting package  (`v1.0.0`)
-- [ ] `deploy/DEPLOY.md`: generic Linux server guide (binary + systemd, and Docker options)
-- [ ] App binds to `127.0.0.1` by default; port configurable
-- [ ] `deploy/caddy/Caddyfile.example` (HTTPS, custom port example) — no real domains/IPs
-- [ ] `deploy/systemd/teamboard.service` with hardening (NoNewPrivileges, ProtectSystem, MemoryMax)
-- [ ] Daily backup example (systemd timer + cron), keep 14 days
-- [ ] `scripts/preflight.sh`: read-only checks (RAM, disk, port free) — changes nothing
-- [ ] Upgrade guide (backup → replace binary → migrations run → verify)
-- [ ] Full end-to-end test of the guide in a clean Linux container
-- [ ] README polished: features, screenshots, install, config, contributing, roadmap
+- [x] `deploy/DEPLOY.md`: generic Linux server guide (binary + systemd, and Docker options)
+- [x] App binds to `127.0.0.1` by default; port configurable
+- [x] `deploy/caddy/Caddyfile.example` (HTTPS, custom port example) — no real domains/IPs
+- [x] `deploy/systemd/teamboard.service` with hardening (NoNewPrivileges, ProtectSystem, MemoryMax)
+- [x] Daily backup example (systemd timer + cron), keep 14 days
+- [x] `scripts/preflight.sh`: read-only checks (RAM, disk, port free) — changes nothing
+- [x] Upgrade guide (backup → replace binary → migrations run → verify)
+- [x] Full end-to-end test of the guide in a clean Linux container
+- [x] README polished: features, screenshots, install, config, contributing, roadmap
 
 **Done when:** a stranger can install Teamboard on a fresh Linux server using only the docs.
 

@@ -167,6 +167,13 @@ production with secure cookies.
   `teamboard healthcheck` as its HEALTHCHECK (no shell in the final image).
 - GoReleaser builds five target combinations (linux/darwin/windows ×
   amd64/arm64); the tag workflow also publishes a GHCR image.
+- Self-hosting files live in `deploy/`: a binary/systemd/Caddy/Docker guide,
+  a hardened unit (`NoNewPrivileges`, `ProtectSystem=strict`, `MemoryMax`),
+  daily backup units with 14-day retention, and a Caddy HTTPS example. The
+  app binds to `127.0.0.1` by default; the port is configurable.
+- `scripts/preflight.sh` performs read-only checks; `scripts/e2e-deploy.sh`
+  exercises install → admin → login → API write → backup in a clean Linux
+  container on CI.
 
 ## Testing
 
@@ -178,8 +185,7 @@ production with secure cookies.
 
 ## Phases
 
-This document describes the final shape; the project is built phase by
-phase. Phases 1–4 are implemented: foundation, auth, policy, People and Teams
-management, the app shell, tasks, the team board, My Week, the overview
-dashboard, announcements, notifications, attachments and packaging. The
-self-hosting guide arrives in Phase 5. See `docs/PLAN.md`.
+This document describes the final shape and the project is complete at
+v1.0.0: auth and policy, People/Teams, tasks and board, overview,
+announcements, notifications, attachments, packaging and the self-hosting
+package. See `docs/PLAN.md` for the phase history and roadmap.

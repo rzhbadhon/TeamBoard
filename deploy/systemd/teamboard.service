@@ -1,0 +1,36 @@
+[Unit]
+Description=Teamboard - self-hosted team task manager
+Documentation=https://github.com/rzhbadhon/TeamBoard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=teamboard
+Group=teamboard
+WorkingDirectory=/opt/teamboard
+ExecStart=/opt/teamboard/teamboard serve
+Restart=on-failure
+RestartSec=3
+
+Environment=TEAMBOARD_ENV=production
+Environment=TEAMBOARD_HOST=127.0.0.1
+Environment=TEAMBOARD_PORT=8080
+Environment=TEAMBOARD_DB_PATH=/var/lib/teamboard/teamboard.db
+Environment=TEAMBOARD_UPLOAD_DIR=/var/lib/teamboard/uploads
+Environment=TEAMBOARD_SECURE_COOKIES=true
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/teamboard
+
+# Idle is ~14 MB; leave headroom for sustained load.
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

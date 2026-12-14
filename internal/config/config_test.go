@@ -14,6 +14,12 @@ func TestDefaultIsValid(t *testing.T) {
 	if got := cfg.Addr(); got != "127.0.0.1:8080" {
 		t.Fatalf("Addr() = %q", got)
 	}
+	if cfg.Host != "127.0.0.1" {
+		t.Fatalf("default host = %q, want 127.0.0.1", cfg.Host)
+	}
+	if cfg.Port != 8080 {
+		t.Fatalf("default port = %d, want 8080", cfg.Port)
+	}
 	if cfg.IsProduction() {
 		t.Fatal("default env should be development")
 	}

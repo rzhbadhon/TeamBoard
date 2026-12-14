@@ -1,0 +1,16 @@
+# Example Caddyfile - replace example.org with your own domain
+# Teamboard binds to 127.0.0.1:8080; Caddy terminates TLS in front of it.
+
+example.org {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+	reverse_proxy 127.0.0.1:8080
+}
+
+# Optional: a different public port with the same backend.
+# example.org:8443 {
+# 	reverse_proxy 127.0.0.1:8080
+# }
