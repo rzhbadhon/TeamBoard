@@ -20,6 +20,8 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      - name: Ensure embed directory exists on a fresh clone
+        run: mkdir -p web/dist && touch web/dist/.gitkeep
       - name: Download modules
         run: go mod download
       - name: Vet
@@ -71,7 +73,12 @@ jobs:
       - name: Validate compose file
         run: docker compose -f deploy/docker-compose.yml config --quiet
       - name: Build the production image
-        run: docker compose -f deploy/docker-compose.yml build
+        run: |
+          set -o pipefail
+          docker compose -f deploy/docker-compose.yml build --progress plain 2>&1 | tee /tmp/teamboard-build.log || {
+            echo "::error::$(tail -n 60 /tmp/teamboard-build.log | tr '\n' ' ')"
+            exit 1
+          }
       - name: Validate GoReleaser config
         uses: goreleaser/goreleaser-action@v6
         with:
