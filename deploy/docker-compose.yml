@@ -2,7 +2,7 @@ services:
   teamboard:
     build:
       context: ..
-      dockerfile: docker/Dockerfile
+      dockerfile: deploy/docker/Dockerfile
     ports:
       # Bind to localhost; put a reverse proxy in front for HTTPS.
       - "127.0.0.1:8080:8080"
