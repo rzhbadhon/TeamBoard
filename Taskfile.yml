@@ -1,0 +1,95 @@
+version: '3'
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+
+  dev:
+    desc: Seed demo data, then run the Go API and the Vite dev server
+    deps: [web:install]
+    cmds:
+      - go run ./cmd/teamboard seed
+      - task --parallel dev:server dev:web
+
+  dev:server:
+    desc: Run the Go server
+    cmds:
+      - go run ./cmd/teamboard serve
+
+  dev:web:
+    desc: Run the Vite dev server (proxies /api to the Go server)
+    dir: web
+    cmds:
+      - npm run dev
+
+  web:install:
+    desc: Install frontend dependencies
+    dir: web
+    cmds:
+      - npm install
+
+  web:build:
+    desc: Build the frontend into web/dist
+    dir: web
+    cmds:
+      - npm run build
+      - node -e "require('fs').writeFileSync('dist/.gitkeep','')"
+
+  build:
+    desc: Build the frontend and the Go binary into bin/
+    cmds:
+      - task: web:build
+      - go build -o bin/ ./cmd/teamboard
+
+  test:
+    desc: Run Go and frontend tests
+    cmds:
+      - go test ./cmd/... ./internal/... ./migrations/... ./web
+      - task: web:test
+
+  lint:
+    desc: Run all linters and type checks
+    cmds:
+      - golangci-lint run
+      - task: web:lint
+      - task: web:typecheck
+
+  seed:
+    desc: Insert demo teams and accounts
+    cmds:
+      - go run ./cmd/teamboard seed
+
+  migrate:
+    desc: Apply database migrations
+    cmds:
+      - go run ./cmd/teamboard migrate
+
+  create-admin:
+    desc: Create the first administrator (interactive)
+    cmds:
+      - go run ./cmd/teamboard create-admin
+
+  generate:
+    desc: Regenerate sqlc code
+    cmds:
+      - sqlc generate
+
+  web:lint:
+    desc: Lint the frontend
+    dir: web
+    cmds:
+      - npm run lint
+
+  web:typecheck:
+    desc: Type-check the frontend
+    dir: web
+    cmds:
+      - npm run typecheck
+
+  web:test:
+    desc: Run frontend tests
+    dir: web
+    cmds:
+      - npm run test

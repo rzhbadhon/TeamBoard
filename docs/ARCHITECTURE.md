@@ -1,0 +1,138 @@
+# Architecture
+
+Teamboard is one Go binary with an embedded React frontend and a single
+SQLite database file. No external services are required.
+
+## Principles
+
+- **One binary, one database file.** The frontend is compiled into the Go
+  binary with `go:embed`; SQLite runs in-process.
+- **Server-side permissions.** Every rule lives in `internal/policy`, and the
+  server enforces it. The UI only mirrors what the server decides.
+- **Thin handlers, real services.** HTTP handlers parse/validate and map
+  errors; business rules live in `internal/service`.
+- **Low footprint.** Target under 50 MB of RAM at idle.
+
+## Layout
+
+```
+cmd/teamboard        CLI entrypoint: serve, migrate, create-admin, seed
+internal/
+  config/            env configuration + defaults + validation
+  db/                SQLite connection, goose runner, sqlc queries & schema
+  store/             sqlc-generated data access (committed)
+  auth/              argon2id, session/CSRF tokens, login rate limiter
+  policy/            the permission matrix (the only place rules live)
+  service/           business logic (auth, users, teams, seed)
+  http/              Gin router, middleware, handlers, DTOs, static serving
+migrations/          goose SQL migrations, embedded in the binary
+web/                 React + Vite frontend; embed.go embeds web/dist
+```
+
+## Request flow
+
+```
+browser → Gin router → middleware (headers, session, auth, CSRF)
+        → handler (DTO) → service → policy / sqlc → SQLite
+        ← JSON { ... } or {"error":{"code","message"}}
+```
+
+The API lives under `/api/v1`. `GET /healthz` is the liveness probe. Any
+non-API path falls back to the embedded SPA (`index.html`).
+
+## Authentication and sessions
+
+1. `POST /api/v1/auth/login` checks the rate limiter (per IP + username),
+   looks the user up, verifies the argon2id hash and creates a session.
+2. The session token is random (32 bytes). The cookie carries the token; the
+   `sessions` table stores only its SHA-256 hash, plus a CSRF token, the user
+   id and the expiry (7 days by default).
+3. The cookie is `HttpOnly`, `SameSite=Lax`, `Path=/` and `Secure` when
+   configured (default in production).
+4. All state-changing requests must send `X-CSRF-Token`, compared in constant
+   time with the token bound to the session. The frontend receives the token
+   from `/auth/me` and the login response.
+5. Passwords are hashed with argon2id (m=64 MiB, t=3, p=2, 16-byte salt).
+6. A temporary password (`must_change_password`) only unlocks the
+   change-password and logout endpoints. Everything else answers
+   `403 password_change_required`.
+7. Changing a password deletes every other session of that user. Disabling a
+   user deletes all their sessions.
+
+The rate limiter is in-memory; a restart clears it. That is acceptable for a
+single-instance app, and it is documented here as a known limit.
+
+## Permissions
+
+`internal/policy` defines an `Actor` (user id, role, team) and answers every
+permission question from the matrix in `docs/PLAN.md` §2: managing users and
+teams, viewing teams, creating/editing/deleting tasks, viewing tasks, changing
+task status, approving review → done, commenting, and posting/reading
+announcements. Handlers and services never inspect roles directly.
+
+Tests cover both the allowed and the forbidden case for each rule.
+
+## Database
+
+- SQLite via `modernc.org/sqlite` (pure Go, no CGO), WAL journal, foreign keys
+  on, 5 s busy timeout, one pooled connection to keep writes simple and
+  deterministic.
+- Migrations are goose SQL files embedded from `migrations/` and run at
+  startup (and by `teamboard migrate`).
+- Data access is sqlc-generated code in `internal/store` from the queries in
+  `internal/db/queries`. `internal/db/schema.sql` is the schema snapshot sqlc
+  reads; the migrations are the runtime source of truth and both must be kept
+  in sync.
+- IDs are integers; timestamps are stored in UTC and rendered in the
+  configured time zone by the UI.
+
+## Frontend
+
+React 19 + Vite + TypeScript + plain CSS. Design tokens live in
+`web/src/styles/tokens.css`; all user-facing strings live in
+`web/src/i18n/strings.ts` so translations can be added later. Fonts (Inter,
+Space Grotesk, Noto Sans Bengali) are self-hosted through `@fontsource`
+packages, never a CDN.
+
+- **Dev:** `npm run dev` serves the app on :5173 and proxies `/api` and
+  `/healthz` to the Go server on :8080.
+- **Production:** `npm run build` writes `web/dist`, which `web/embed.go`
+  embeds into the binary. A fresh clone without a frontend build still
+  compiles (the embed matches the committed `.gitkeep`) and the server answers
+  503 on `/` until the frontend is built.
+
+## Error format
+
+All API errors share one shape:
+
+```json
+{ "error": { "code": "validation_error", "message": "name is required" } }
+```
+
+Codes map to HTTP statuses: `invalid_credentials`/`unauthorized` → 401,
+`forbidden` → 403, `not_found` → 404, `conflict` → 409,
+`validation_error` → 400, `rate_limited` → 429, `internal_error` → 500.
+
+## Security headers
+
+CSP (`default-src 'self'`, no inline scripts; inline styles allowed because
+React tooling sets style attributes), `X-Content-Type-Options: nosniff`,
+`X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`,
+`Permissions-Policy`, `Cross-Origin-Opener-Policy`, and HSTS when running
+production with secure cookies.
+
+## Testing
+
+- Go: unit tests per package and HTTP integration tests with `httptest`
+  against a real temporary SQLite database (`internal/http/*_test.go`).
+- Frontend: Vitest for pure logic.
+- CI (`.github/workflows/ci.yml`): `go vet`, golangci-lint, `go test -race`,
+  govulncheck, then frontend lint, typecheck, tests, build and `npm audit`.
+
+## Phases
+
+This document describes the final shape; the project is built phase by
+phase. Phase 1 (this version) contains the foundation, auth, policy, People
+and Teams management and the app shell. Tasks and the board arrive in Phase
+2, the dashboard, announcements and notifications in Phase 3, and packaging
+in Phase 4-5. See `docs/PLAN.md`.

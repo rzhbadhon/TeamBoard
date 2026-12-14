@@ -1,0 +1,29 @@
+# Build artifacts
+/bin/
+*.exe
+*.test
+*.out
+coverage.*
+
+# App data (never commit databases or uploads)
+/data/
+*.db
+*.db-shm
+*.db-wal
+/uploads/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Frontend
+web/node_modules/
+web/dist/*
+!web/dist/.gitkeep
+
+# Editors and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
