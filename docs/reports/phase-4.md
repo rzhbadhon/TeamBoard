@@ -43,7 +43,16 @@ the running app instead of the placeholder.
 - Frontend: eslint clean, `tsc --noEmit` clean, vitest 26/26 passed, Vite build OK (360.3 kB JS, 109.0 kB gzipped).
 - Backup command tested locally: consistent DB snapshot, uploads copied, manifest written. Healthcheck command returned 0 against a live server.
 - Attachments tested end to end: multipart upload, content-type mismatch rejection, list/details, authorized download with attachment headers, CSRF and permission checks, delete removing both row and file.
-- CI packaging job added to validate the Dockerfile and compose file on GitHub runners.
+- CI: all three jobs green on the final commit (`Go lint, vet and tests`,
+  `Frontend lint, typecheck, tests and build`, `Compose config, image build and
+  release config`), including a successful production Docker image build on a
+  GitHub runner.
+- Release at tag `v0.4.0`: GoReleaser produced all six platform archives and
+  `checksums.txt` (visible on the GitHub release). A rerun of the tagged
+  workflow fails because the release already exists, which is expected.
+- The GHCR image job at `v0.4.0` failed because `${{ github.repository }}` is
+  `rzhbadhon/TeamBoard` (uppercase) and GHCR requires lowercase; the workflow
+  now uses `${{ github.repository_owner }}/teamboard` for future tags.
 
 ## How to check it myself (Windows)
 
@@ -55,7 +64,8 @@ the running app instead of the placeholder.
 
 ## Problems and risks
 
-- Docker is not installed on this Windows machine, so `docker compose up` could not be run locally; the CI packaging job builds the image on Ubuntu and must be checked after push.
+- Docker is not installed on this Windows machine, so `docker compose up` could not be run locally; the CI packaging job now builds the image successfully on Ubuntu.
+- The tagged Release workflow's GoReleaser job is not re-runnable for the same tag (the GitHub release already exists); its artifacts were produced on the first run. The GHCR image job needs the next tag to use the lowercase-image fix.
 - Go heap grows under sustained API load: measured 14 MB idle (fresh process), 87 MB after 100 requests, 136 MB after 1000 dashboard requests (working set), with no plateau observed in 1000 requests. The <50 MB target is met at idle; a longer soak test is needed to distinguish GC retention from a leak.
 - Office uploads are ZIP containers, so the sniffed type is `application/zip` for `.docx/.xlsx/.pptx/.od* uploads; other extensions cannot masquerade as those types.
 - In-memory rate limiting and trusted-proxy caveats from earlier phases still apply.
@@ -71,8 +81,8 @@ the running app instead of the placeholder.
 ## Git
 
 - Branch: `phase-4`
-- Last code commit: `e9a99f9`
-- Tag: `v0.4.0` (on the report commit; merged to `main`)
+- Last code commit: `268e8e5` (plus `e9a99f9` for the phase features)
+- Tag: `v0.4.0` (moved to the CI-green commit; merged to `main`)
 
 ## Next phase plan
 
