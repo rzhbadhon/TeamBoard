@@ -79,7 +79,7 @@ approval flow is covered by an HTTP test and wired in the UI.
 ## Git
 
 - Branch: `phase-2`
-- Last code commit: `__COMMIT__`
+- Last code commit: `0e7da4b`
 - Tag: `v0.2.0` (on the report commit; merged to `main`)
 
 ## Next phase plan
