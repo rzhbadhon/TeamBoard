@@ -1,0 +1,19 @@
+PASS  admin login lands on /overview with 4 stat cards ΓÇö url=/overview cards=4
+PASS  overview cards equal /dashboard totals and lists equal payload ΓÇö dom=[{"label":"Done","value":1},{"label":"In progress","value":10},{"label":"Blocked","value":4},{"label":"Overdue","value":4}] api={"Done":1,"In progress":10,"Blocked":4,"Overdue":4} teams=3/3 attention=4/4
+PASS  viewer sees the same overview ΓÇö values=1,10,4,4
+PASS  temporary password forces /change-password, then lands on empty member week ΓÇö url=/change-password empty=true weekCards=2
+PASS  lead creates and assigns a task in the real UI ΓÇö task=31 team=1 assignee=3 status=todo
+PASS  member moves own task to Review in the drawer ΓÇö status=review
+PASS  member adds a comment in the browser ΓÇö comments=1
+PASS  lead approves Review to Done in the browser ΓÇö status=done
+PASS  member blocks own task and the reason is shown ΓÇö status=blocked reason=Waiting on VPN access for the audit
+PASS  overdue task is visibly labelled ΓÇö apiOverdue=true labels=3
+PASS  member notifications badge and panel show assignment events ΓÇö badge=3 unread=3 titles=New task: Flow: overdue fixture | New task: Flow: blocked fixture | New task: Flow: prepare audit packet
+PASS  lead posts a team announcement in the browser ΓÇö title=Flow announcement 5628296
+PASS  admin adds a person in the browser ΓÇö username=flow_people_5628296 teamSelectIdPresent=false
+PASS  viewer board is read-only (no create, no status select) ΓÇö newTask=0 badge=1 cardSelects=0
+PASS  member direct /overview shows a permission error instead of redirect ΓÇö you do not have permission to do that
+PASS  member direct /people is redirected to member home ΓÇö url=/week
+PASS  lead direct /overview shows a permission error instead of redirect ΓÇö you do not have permission to do that
+PASS  production page load measured without compression ΓÇö login=485353B app=490461B assets=5
+FLOWS 18 PASS 18 FAIL 0

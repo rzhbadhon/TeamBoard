@@ -1,0 +1,30 @@
+Checking formatting...
+node.exe : [warn] src/components/AnnouncementsPanel.tsx
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([warn...ementsPanel.tsx:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[warn] src/components/AppLayout.tsx
+[warn] src/components/BoardColumn.tsx
+[warn] src/components/Icon.tsx
+[warn] src/components/Modal.tsx
+[warn] src/components/NewTaskForm.tsx
+[warn] src/components/NotificationsBell.tsx
+[warn] src/components/Page.tsx
+[warn] src/components/TaskCard.tsx
+[warn] src/components/TaskDetailsPanel.tsx
+[warn] src/i18n/strings.ts
+[warn] src/lib/errors.test.ts
+[warn] src/lib/tasks.test.ts
+[warn] src/lib/tasks.ts
+[warn] src/pages/LoginPage.tsx
+[warn] src/pages/MyWeekPage.tsx
+[warn] src/pages/OverviewPage.tsx
+[warn] src/pages/PeoplePage.tsx
+[warn] src/pages/TeamBoardPage.tsx
+[warn] src/pages/TeamsPage.tsx
+[warn] src/styles/app.css
+[warn] src/styles/tokens.css
+[warn] Code style issues found in 22 files. Run Prettier with --write to fix.

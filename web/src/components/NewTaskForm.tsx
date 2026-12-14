@@ -102,7 +102,7 @@ export function NewTaskForm({ teamId, people, onCreated, onCancel }: NewTaskForm
         <button type="submit" className="button button-primary" disabled={busy}>
           {busy ? strings.newTask.creating : strings.newTask.create}
         </button>
-        <button type="button" className="button" onClick={onCancel} disabled={busy}>
+        <button type="button" className="button button-ghost" onClick={onCancel} disabled={busy}>
           {strings.newTask.cancel}
         </button>
       </div>

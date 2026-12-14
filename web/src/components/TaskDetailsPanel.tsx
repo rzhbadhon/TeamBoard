@@ -27,6 +27,7 @@ import {
   nextStatuses,
   taskStatuses,
 } from '../lib/tasks'
+import { Icon } from '../components/Icon'
 
 interface TaskDetailsPanelProps {
   taskId: number
@@ -269,7 +270,7 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
         <header className="drawer-header">
           <h2>{strings.taskDetails.title}</h2>
           <button type="button" className="icon-button" onClick={onClose} aria-label={strings.common.close}>
-            ×
+            <Icon name="close" size={18} />
           </button>
         </header>
 
@@ -342,7 +343,7 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
                   <button type="submit" className="button button-primary" disabled={busy}>
                     {busy ? strings.taskDetails.saving : strings.taskDetails.save}
                   </button>
-                  <button type="button" className="button" onClick={() => setEditing(false)} disabled={busy}>
+                  <button type="button" className="button button-ghost" onClick={() => setEditing(false)} disabled={busy}>
                     {strings.common.cancel}
                   </button>
                 </div>
@@ -393,12 +394,12 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
 
                 <div className="drawer-actions">
                   {canEditTask(user, task) ? (
-                    <button type="button" className="button button-small" onClick={startEditing} disabled={busy}>
+                    <button type="button" className="button button-small button-ghost" onClick={startEditing} disabled={busy}>
                       {strings.taskDetails.edit}
                     </button>
                   ) : null}
                   {canApprove(user, task) ? (
-                    <button type="button" className="button button-primary button-small" onClick={() => void approve()} disabled={busy}>
+                    <button type="button" className="button button-small button-primary" onClick={() => void approve()} disabled={busy}>
                       {strings.taskDetails.approve}
                     </button>
                   ) : null}
@@ -416,7 +417,7 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
                       <button
                         key={status}
                         type="button"
-                        className="button button-small"
+                        className="button button-small button-ghost"
                         disabled={busy}
                         onClick={() => {
                           if (status === 'blocked') {
@@ -455,7 +456,7 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
                       <button type="submit" className="button button-primary button-small" disabled={busy || !blockReason.trim()}>
                         {strings.board.confirmBlock}
                       </button>
-                      <button type="button" className="button button-small" onClick={() => setPendingBlock(false)}>
+                      <button type="button" className="button button-small button-ghost" onClick={() => setPendingBlock(false)}>
                         {strings.common.cancel}
                       </button>
                     </div>

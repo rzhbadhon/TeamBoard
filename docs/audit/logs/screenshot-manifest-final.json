@@ -1,0 +1,1197 @@
+{
+  "generated": "2026-12-14",
+  "manifest": [
+    {
+      "file": "desktop-admin-announcements.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 90,
+      "viewport": "desktop 1440x900",
+      "role": "admin",
+      "category": "announcements",
+      "description": "admin announcements panel (home page scrolled to the panel)"
+    },
+    {
+      "file": "desktop-admin-board.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 147,
+      "viewport": "desktop 1440x900",
+      "role": "admin",
+      "category": "page",
+      "description": "admin /board page"
+    },
+    {
+      "file": "desktop-admin-change-password.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 39,
+      "viewport": "desktop 1440x900",
+      "role": "admin",
+      "category": "page",
+      "description": "admin /change-password page"
+    },
+    {
+      "file": "desktop-admin-empty-board.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 45,
+      "viewport": "desktop 1440x900",
+      "role": "admin",
+      "category": "empty state",
+      "description": "admin empty board"
+    },
+    {
+      "file": "desktop-admin-not-found.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 32,
+      "viewport": "desktop 1440x900",
+      "role": "admin",
+      "category": "error state",
+      "description": "404 page for an unknown client route"
+    },
+    {
+      "file": "desktop-admin-notifications.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 90,
+      "viewport": "desktop 1440x900",
+      "role": "admin",
+      "category": "notifications",
+      "description": "admin notifications panel"
+    },
+    {
+      "file": "desktop-admin-overview.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 90,
+      "viewport": "desktop 1440x900",
+      "role": "admin",
+      "category": "page",
+      "description": "admin /overview page"
+    },
+    {
+      "file": "desktop-admin-people.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 76,
+      "viewport": "desktop 1440x900",
+      "role": "admin",
+      "category": "page",
+      "description": "admin People page"
+    },
+    {
+      "file": "desktop-admin-task-details.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 201,
+      "viewport": "desktop 1440x900",
+      "role": "admin",
+      "category": "task details",
+      "description": "admin task details drawer (task 24)"
+    },
+    {
+      "file": "desktop-admin-teams.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 40,
+      "viewport": "desktop 1440x900",
+      "role": "admin",
+      "category": "page",
+      "description": "admin Teams page"
+    },
+    {
+      "file": "desktop-admin-week.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 101,
+      "viewport": "desktop 1440x900",
+      "role": "admin",
+      "category": "page",
+      "description": "admin /week page"
+    },
+    {
+      "file": "desktop-error-login.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 64,
+      "viewport": "desktop 1440x900",
+      "role": "error",
+      "category": "error state",
+      "description": "login page with invalid-credentials error"
+    },
+    {
+      "file": "desktop-flow-admin-login-overview.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 90,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "admin signs in through the browser and lands on the overview"
+    },
+    {
+      "file": "desktop-flow-announcement-composer.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 79,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "lead opens the new-announcement composer"
+    },
+    {
+      "file": "desktop-flow-announcement-posted.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 112,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "lead announcement posted and visible in the panel"
+    },
+    {
+      "file": "desktop-flow-block-reason-dialog.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 146,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "member blocks a task: reason dialog"
+    },
+    {
+      "file": "desktop-flow-blocked-with-reason.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 147,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "member task blocked, reason shown in the drawer"
+    },
+    {
+      "file": "desktop-flow-comment-added.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 151,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "member comment posted and rendered in the drawer"
+    },
+    {
+      "file": "desktop-flow-empty-week-new-user.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 49,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "brand-new member: empty My week after the forced password change"
+    },
+    {
+      "file": "desktop-flow-forced-password-change.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 42,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "temporary-password user forced to /change-password"
+    },
+    {
+      "file": "desktop-flow-lead-approved-done.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 153,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "lead approves Review \u2192 Done in the browser"
+    },
+    {
+      "file": "desktop-flow-lead-created-task.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 97,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "lead-created task appears in the To Do column"
+    },
+    {
+      "file": "desktop-flow-lead-new-task-modal.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 125,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "lead fills the New task modal"
+    },
+    {
+      "file": "desktop-flow-lead-overview-forbidden.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 32,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "lead opening /overview by direct URL gets an API permission error"
+    },
+    {
+      "file": "desktop-flow-member-moved-review.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 150,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "member moved their own task to Review"
+    },
+    {
+      "file": "desktop-flow-member-notifications.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 106,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "member notification panel with assignment events"
+    },
+    {
+      "file": "desktop-flow-member-overview-forbidden.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 32,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "member opening /overview by direct URL gets an API permission error"
+    },
+    {
+      "file": "desktop-flow-overdue-label.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 91,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "overdue task visibly labelled in My week"
+    },
+    {
+      "file": "desktop-flow-overview-numbers.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 90,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "overview cards match the dashboard API totals"
+    },
+    {
+      "file": "desktop-flow-people-add-form.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 95,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "admin fills the Add person form"
+    },
+    {
+      "file": "desktop-flow-people-created.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 95,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "new person listed after the admin creates them"
+    },
+    {
+      "file": "desktop-flow-viewer-readonly-board.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 147,
+      "viewport": "desktop 1440x900",
+      "role": "flow",
+      "category": "browser flow",
+      "description": "viewer board with the read-only badge and no create/status controls"
+    },
+    {
+      "file": "desktop-forced-password-change.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 42,
+      "viewport": "desktop 1440x900",
+      "role": "forced",
+      "category": "auth",
+      "description": "forced password change page"
+    },
+    {
+      "file": "desktop-intern-announcements.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 86,
+      "viewport": "desktop 1440x900",
+      "role": "intern",
+      "category": "announcements",
+      "description": "intern announcements panel (home page scrolled to the panel)"
+    },
+    {
+      "file": "desktop-intern-board.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 62,
+      "viewport": "desktop 1440x900",
+      "role": "intern",
+      "category": "page",
+      "description": "intern team board"
+    },
+    {
+      "file": "desktop-intern-change-password.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 36,
+      "viewport": "desktop 1440x900",
+      "role": "intern",
+      "category": "page",
+      "description": "intern /change-password page"
+    },
+    {
+      "file": "desktop-intern-notifications.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 88,
+      "viewport": "desktop 1440x900",
+      "role": "intern",
+      "category": "notifications",
+      "description": "intern notifications panel"
+    },
+    {
+      "file": "desktop-intern-task-details.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 139,
+      "viewport": "desktop 1440x900",
+      "role": "intern",
+      "category": "task details",
+      "description": "intern task details drawer (task 20)"
+    },
+    {
+      "file": "desktop-intern-week.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 86,
+      "viewport": "desktop 1440x900",
+      "role": "intern",
+      "category": "page",
+      "description": "intern /week page"
+    },
+    {
+      "file": "desktop-lead-announcements.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 93,
+      "viewport": "desktop 1440x900",
+      "role": "lead",
+      "category": "announcements",
+      "description": "lead announcements panel (home page scrolled to the panel)"
+    },
+    {
+      "file": "desktop-lead-board.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 93,
+      "viewport": "desktop 1440x900",
+      "role": "lead",
+      "category": "page",
+      "description": "lead /board page"
+    },
+    {
+      "file": "desktop-lead-change-password.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 36,
+      "viewport": "desktop 1440x900",
+      "role": "lead",
+      "category": "page",
+      "description": "lead /change-password page"
+    },
+    {
+      "file": "desktop-lead-notifications.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 95,
+      "viewport": "desktop 1440x900",
+      "role": "lead",
+      "category": "notifications",
+      "description": "lead notifications panel"
+    },
+    {
+      "file": "desktop-lead-task-details.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 152,
+      "viewport": "desktop 1440x900",
+      "role": "lead",
+      "category": "task details",
+      "description": "lead task details drawer (task 9)"
+    },
+    {
+      "file": "desktop-lead-week.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 93,
+      "viewport": "desktop 1440x900",
+      "role": "lead",
+      "category": "page",
+      "description": "lead /week page"
+    },
+    {
+      "file": "desktop-login.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 59,
+      "viewport": "desktop 1440x900",
+      "role": "",
+      "category": "auth",
+      "description": "login page"
+    },
+    {
+      "file": "desktop-member-announcements.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 89,
+      "viewport": "desktop 1440x900",
+      "role": "member",
+      "category": "announcements",
+      "description": "member announcements panel (home page scrolled to the panel)"
+    },
+    {
+      "file": "desktop-member-board.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 82,
+      "viewport": "desktop 1440x900",
+      "role": "member",
+      "category": "page",
+      "description": "member team board"
+    },
+    {
+      "file": "desktop-member-change-password.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 37,
+      "viewport": "desktop 1440x900",
+      "role": "member",
+      "category": "page",
+      "description": "member /change-password page"
+    },
+    {
+      "file": "desktop-member-empty-week.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 49,
+      "viewport": "desktop 1440x900",
+      "role": "member",
+      "category": "empty state",
+      "description": "member empty My week"
+    },
+    {
+      "file": "desktop-member-notifications.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 90,
+      "viewport": "desktop 1440x900",
+      "role": "member",
+      "category": "notifications",
+      "description": "member notifications panel"
+    },
+    {
+      "file": "desktop-member-task-details.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 151,
+      "viewport": "desktop 1440x900",
+      "role": "member",
+      "category": "task details",
+      "description": "member task details drawer (task 9)"
+    },
+    {
+      "file": "desktop-member-week.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 94,
+      "viewport": "desktop 1440x900",
+      "role": "member",
+      "category": "page",
+      "description": "member /week page"
+    },
+    {
+      "file": "desktop-ops-announcements.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 83,
+      "viewport": "desktop 1440x900",
+      "role": "ops",
+      "category": "announcements",
+      "description": "ops announcements panel (home page scrolled to the panel)"
+    },
+    {
+      "file": "desktop-ops-board.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 63,
+      "viewport": "desktop 1440x900",
+      "role": "ops",
+      "category": "page",
+      "description": "ops team board"
+    },
+    {
+      "file": "desktop-ops-change-password.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 37,
+      "viewport": "desktop 1440x900",
+      "role": "ops",
+      "category": "page",
+      "description": "ops /change-password page"
+    },
+    {
+      "file": "desktop-ops-notifications.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 84,
+      "viewport": "desktop 1440x900",
+      "role": "ops",
+      "category": "notifications",
+      "description": "ops notifications panel"
+    },
+    {
+      "file": "desktop-ops-task-details.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 136,
+      "viewport": "desktop 1440x900",
+      "role": "ops",
+      "category": "task details",
+      "description": "ops task details drawer (task 24)"
+    },
+    {
+      "file": "desktop-ops-week.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 83,
+      "viewport": "desktop 1440x900",
+      "role": "ops",
+      "category": "page",
+      "description": "ops /week page"
+    },
+    {
+      "file": "desktop-viewer-announcements.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 88,
+      "viewport": "desktop 1440x900",
+      "role": "viewer",
+      "category": "announcements",
+      "description": "viewer announcements panel (home page scrolled to the panel)"
+    },
+    {
+      "file": "desktop-viewer-board.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 144,
+      "viewport": "desktop 1440x900",
+      "role": "viewer",
+      "category": "page",
+      "description": "viewer /board page"
+    },
+    {
+      "file": "desktop-viewer-change-password.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 38,
+      "viewport": "desktop 1440x900",
+      "role": "viewer",
+      "category": "page",
+      "description": "viewer /change-password page"
+    },
+    {
+      "file": "desktop-viewer-notifications.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 88,
+      "viewport": "desktop 1440x900",
+      "role": "viewer",
+      "category": "notifications",
+      "description": "viewer notifications panel"
+    },
+    {
+      "file": "desktop-viewer-overview.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 88,
+      "viewport": "desktop 1440x900",
+      "role": "viewer",
+      "category": "page",
+      "description": "viewer /overview page"
+    },
+    {
+      "file": "desktop-viewer-task-details.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 195,
+      "viewport": "desktop 1440x900",
+      "role": "viewer",
+      "category": "task details",
+      "description": "viewer task details drawer (task 24)"
+    },
+    {
+      "file": "desktop-viewer-week.png",
+      "width": 1440,
+      "height": 900,
+      "kb": 77,
+      "viewport": "desktop 1440x900",
+      "role": "viewer",
+      "category": "page",
+      "description": "viewer /week page"
+    },
+    {
+      "file": "mobile-admin-announcements.png",
+      "width": 390,
+      "height": 844,
+      "kb": 54,
+      "viewport": "mobile 390x844",
+      "role": "admin",
+      "category": "announcements",
+      "description": "admin announcements panel (home page scrolled to the panel)"
+    },
+    {
+      "file": "mobile-admin-board.png",
+      "width": 390,
+      "height": 844,
+      "kb": 42,
+      "viewport": "mobile 390x844",
+      "role": "admin",
+      "category": "page",
+      "description": "admin /board page"
+    },
+    {
+      "file": "mobile-admin-change-password.png",
+      "width": 390,
+      "height": 844,
+      "kb": 22,
+      "viewport": "mobile 390x844",
+      "role": "admin",
+      "category": "page",
+      "description": "admin /change-password page"
+    },
+    {
+      "file": "mobile-admin-empty-board.png",
+      "width": 390,
+      "height": 844,
+      "kb": 25,
+      "viewport": "mobile 390x844",
+      "role": "admin",
+      "category": "empty state",
+      "description": "admin empty board"
+    },
+    {
+      "file": "mobile-admin-not-found.png",
+      "width": 390,
+      "height": 844,
+      "kb": 15,
+      "viewport": "mobile 390x844",
+      "role": "admin",
+      "category": "error state",
+      "description": "404 page for an unknown client route"
+    },
+    {
+      "file": "mobile-admin-notifications.png",
+      "width": 390,
+      "height": 844,
+      "kb": 29,
+      "viewport": "mobile 390x844",
+      "role": "admin",
+      "category": "notifications",
+      "description": "admin notifications panel"
+    },
+    {
+      "file": "mobile-admin-overview.png",
+      "width": 390,
+      "height": 844,
+      "kb": 31,
+      "viewport": "mobile 390x844",
+      "role": "admin",
+      "category": "page",
+      "description": "admin /overview page"
+    },
+    {
+      "file": "mobile-admin-people.png",
+      "width": 390,
+      "height": 844,
+      "kb": 28,
+      "viewport": "mobile 390x844",
+      "role": "admin",
+      "category": "page",
+      "description": "admin People page"
+    },
+    {
+      "file": "mobile-admin-task-details.png",
+      "width": 390,
+      "height": 844,
+      "kb": 43,
+      "viewport": "mobile 390x844",
+      "role": "admin",
+      "category": "task details",
+      "description": "admin task details drawer (task 24)"
+    },
+    {
+      "file": "mobile-admin-teams.png",
+      "width": 390,
+      "height": 844,
+      "kb": 23,
+      "viewport": "mobile 390x844",
+      "role": "admin",
+      "category": "page",
+      "description": "admin Teams page"
+    },
+    {
+      "file": "mobile-admin-week.png",
+      "width": 390,
+      "height": 844,
+      "kb": 47,
+      "viewport": "mobile 390x844",
+      "role": "admin",
+      "category": "page",
+      "description": "admin /week page"
+    },
+    {
+      "file": "mobile-error-login.png",
+      "width": 390,
+      "height": 844,
+      "kb": 21,
+      "viewport": "mobile 390x844",
+      "role": "error",
+      "category": "error state",
+      "description": "login page with invalid-credentials error"
+    },
+    {
+      "file": "mobile-flow-empty-week-new-user.png",
+      "width": 390,
+      "height": 844,
+      "kb": 34,
+      "viewport": "mobile 390x844",
+      "role": "flow",
+      "category": "empty state",
+      "description": "flow empty state"
+    },
+    {
+      "file": "mobile-forced-password-change.png",
+      "width": 390,
+      "height": 844,
+      "kb": 27,
+      "viewport": "mobile 390x844",
+      "role": "forced",
+      "category": "auth",
+      "description": "forced password change page"
+    },
+    {
+      "file": "mobile-intern-announcements.png",
+      "width": 390,
+      "height": 844,
+      "kb": 43,
+      "viewport": "mobile 390x844",
+      "role": "intern",
+      "category": "announcements",
+      "description": "intern announcements panel (home page scrolled to the panel)"
+    },
+    {
+      "file": "mobile-intern-board.png",
+      "width": 390,
+      "height": 844,
+      "kb": 31,
+      "viewport": "mobile 390x844",
+      "role": "intern",
+      "category": "page",
+      "description": "intern team board"
+    },
+    {
+      "file": "mobile-intern-change-password.png",
+      "width": 390,
+      "height": 844,
+      "kb": 22,
+      "viewport": "mobile 390x844",
+      "role": "intern",
+      "category": "page",
+      "description": "intern /change-password page"
+    },
+    {
+      "file": "mobile-intern-notifications.png",
+      "width": 390,
+      "height": 844,
+      "kb": 25,
+      "viewport": "mobile 390x844",
+      "role": "intern",
+      "category": "notifications",
+      "description": "intern notifications panel"
+    },
+    {
+      "file": "mobile-intern-task-details.png",
+      "width": 390,
+      "height": 844,
+      "kb": 39,
+      "viewport": "mobile 390x844",
+      "role": "intern",
+      "category": "task details",
+      "description": "intern task details drawer (task 20)"
+    },
+    {
+      "file": "mobile-intern-week.png",
+      "width": 390,
+      "height": 844,
+      "kb": 49,
+      "viewport": "mobile 390x844",
+      "role": "intern",
+      "category": "page",
+      "description": "intern /week page"
+    },
+    {
+      "file": "mobile-lead-announcements.png",
+      "width": 390,
+      "height": 844,
+      "kb": 39,
+      "viewport": "mobile 390x844",
+      "role": "lead",
+      "category": "announcements",
+      "description": "lead announcements panel (home page scrolled to the panel)"
+    },
+    {
+      "file": "mobile-lead-board.png",
+      "width": 390,
+      "height": 844,
+      "kb": 41,
+      "viewport": "mobile 390x844",
+      "role": "lead",
+      "category": "page",
+      "description": "lead /board page"
+    },
+    {
+      "file": "mobile-lead-change-password.png",
+      "width": 390,
+      "height": 844,
+      "kb": 22,
+      "viewport": "mobile 390x844",
+      "role": "lead",
+      "category": "page",
+      "description": "lead /change-password page"
+    },
+    {
+      "file": "mobile-lead-notifications.png",
+      "width": 390,
+      "height": 844,
+      "kb": 29,
+      "viewport": "mobile 390x844",
+      "role": "lead",
+      "category": "notifications",
+      "description": "lead notifications panel"
+    },
+    {
+      "file": "mobile-lead-task-details.png",
+      "width": 390,
+      "height": 844,
+      "kb": 46,
+      "viewport": "mobile 390x844",
+      "role": "lead",
+      "category": "task details",
+      "description": "lead task details drawer (task 9)"
+    },
+    {
+      "file": "mobile-lead-week.png",
+      "width": 390,
+      "height": 844,
+      "kb": 47,
+      "viewport": "mobile 390x844",
+      "role": "lead",
+      "category": "page",
+      "description": "lead /week page"
+    },
+    {
+      "file": "mobile-login.png",
+      "width": 390,
+      "height": 844,
+      "kb": 16,
+      "viewport": "mobile 390x844",
+      "role": "",
+      "category": "auth",
+      "description": "login page"
+    },
+    {
+      "file": "mobile-member-announcements.png",
+      "width": 390,
+      "height": 844,
+      "kb": 48,
+      "viewport": "mobile 390x844",
+      "role": "member",
+      "category": "announcements",
+      "description": "member announcements panel (home page scrolled to the panel)"
+    },
+    {
+      "file": "mobile-member-board.png",
+      "width": 390,
+      "height": 844,
+      "kb": 40,
+      "viewport": "mobile 390x844",
+      "role": "member",
+      "category": "page",
+      "description": "member team board"
+    },
+    {
+      "file": "mobile-member-change-password.png",
+      "width": 390,
+      "height": 844,
+      "kb": 22,
+      "viewport": "mobile 390x844",
+      "role": "member",
+      "category": "page",
+      "description": "member /change-password page"
+    },
+    {
+      "file": "mobile-member-empty-week.png",
+      "width": 390,
+      "height": 844,
+      "kb": 34,
+      "viewport": "mobile 390x844",
+      "role": "member",
+      "category": "empty state",
+      "description": "member empty My week"
+    },
+    {
+      "file": "mobile-member-notifications.png",
+      "width": 390,
+      "height": 844,
+      "kb": 24,
+      "viewport": "mobile 390x844",
+      "role": "member",
+      "category": "notifications",
+      "description": "member notifications panel"
+    },
+    {
+      "file": "mobile-member-task-details.png",
+      "width": 390,
+      "height": 844,
+      "kb": 45,
+      "viewport": "mobile 390x844",
+      "role": "member",
+      "category": "task details",
+      "description": "member task details drawer (task 9)"
+    },
+    {
+      "file": "mobile-member-week.png",
+      "width": 390,
+      "height": 844,
+      "kb": 47,
+      "viewport": "mobile 390x844",
+      "role": "member",
+      "category": "page",
+      "description": "member /week page"
+    },
+    {
+      "file": "mobile-ops-announcements.png",
+      "width": 390,
+      "height": 844,
+      "kb": 44,
+      "viewport": "mobile 390x844",
+      "role": "ops",
+      "category": "announcements",
+      "description": "ops announcements panel (home page scrolled to the panel)"
+    },
+    {
+      "file": "mobile-ops-board.png",
+      "width": 390,
+      "height": 844,
+      "kb": 34,
+      "viewport": "mobile 390x844",
+      "role": "ops",
+      "category": "page",
+      "description": "ops team board"
+    },
+    {
+      "file": "mobile-ops-change-password.png",
+      "width": 390,
+      "height": 844,
+      "kb": 22,
+      "viewport": "mobile 390x844",
+      "role": "ops",
+      "category": "page",
+      "description": "ops /change-password page"
+    },
+    {
+      "file": "mobile-ops-notifications.png",
+      "width": 390,
+      "height": 844,
+      "kb": 25,
+      "viewport": "mobile 390x844",
+      "role": "ops",
+      "category": "notifications",
+      "description": "ops notifications panel"
+    },
+    {
+      "file": "mobile-ops-task-details.png",
+      "width": 390,
+      "height": 844,
+      "kb": 42,
+      "viewport": "mobile 390x844",
+      "role": "ops",
+      "category": "task details",
+      "description": "ops task details drawer (task 24)"
+    },
+    {
+      "file": "mobile-ops-week.png",
+      "width": 390,
+      "height": 844,
+      "kb": 47,
+      "viewport": "mobile 390x844",
+      "role": "ops",
+      "category": "page",
+      "description": "ops /week page"
+    },
+    {
+      "file": "mobile-viewer-announcements.png",
+      "width": 390,
+      "height": 844,
+      "kb": 54,
+      "viewport": "mobile 390x844",
+      "role": "viewer",
+      "category": "announcements",
+      "description": "viewer announcements panel (home page scrolled to the panel)"
+    },
+    {
+      "file": "mobile-viewer-board.png",
+      "width": 390,
+      "height": 844,
+      "kb": 45,
+      "viewport": "mobile 390x844",
+      "role": "viewer",
+      "category": "page",
+      "description": "viewer /board page"
+    },
+    {
+      "file": "mobile-viewer-change-password.png",
+      "width": 390,
+      "height": 844,
+      "kb": 22,
+      "viewport": "mobile 390x844",
+      "role": "viewer",
+      "category": "page",
+      "description": "viewer /change-password page"
+    },
+    {
+      "file": "mobile-viewer-notifications.png",
+      "width": 390,
+      "height": 844,
+      "kb": 27,
+      "viewport": "mobile 390x844",
+      "role": "viewer",
+      "category": "notifications",
+      "description": "viewer notifications panel"
+    },
+    {
+      "file": "mobile-viewer-overview.png",
+      "width": 390,
+      "height": 844,
+      "kb": 31,
+      "viewport": "mobile 390x844",
+      "role": "viewer",
+      "category": "page",
+      "description": "viewer /overview page"
+    },
+    {
+      "file": "mobile-viewer-task-details.png",
+      "width": 390,
+      "height": 844,
+      "kb": 43,
+      "viewport": "mobile 390x844",
+      "role": "viewer",
+      "category": "task details",
+      "description": "viewer task details drawer (task 24)"
+    },
+    {
+      "file": "mobile-viewer-week.png",
+      "width": 390,
+      "height": 844,
+      "kb": 46,
+      "viewport": "mobile 390x844",
+      "role": "viewer",
+      "category": "page",
+      "description": "viewer /week page"
+    }
+  ],
+  "errors": [
+    {
+      "role": "admin",
+      "viewportName": "desktop",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "role": "admin",
+      "viewportName": "mobile",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "role": "lead",
+      "viewportName": "desktop",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "role": "lead",
+      "viewportName": "mobile",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "role": "member",
+      "viewportName": "desktop",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "role": "member",
+      "viewportName": "mobile",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "role": "intern",
+      "viewportName": "desktop",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "role": "intern",
+      "viewportName": "mobile",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "role": "ops",
+      "viewportName": "desktop",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "role": "ops",
+      "viewportName": "mobile",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "role": "viewer",
+      "viewportName": "desktop",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "role": "viewer",
+      "viewportName": "mobile",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    }
+  ]
+}

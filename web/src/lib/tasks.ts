@@ -99,6 +99,14 @@ export function formatDate(value: string | null): string {
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+/** Compact date for dense cards, e.g. "18 Dec". */
+export function formatShortDate(value: string | null): string {
+  if (!value) return ''
+  const date = new Date(`${value.slice(0, 10)}T00:00:00`)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
 /** Human-readable file size. */
 export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`

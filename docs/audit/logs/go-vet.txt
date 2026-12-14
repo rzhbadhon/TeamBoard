@@ -1,0 +1,2 @@
+go vet ./cmd/... ./internal/... ./migrations/... ./web
+exit 0, no output

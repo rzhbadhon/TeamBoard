@@ -24,8 +24,8 @@ export function PageHeader({
 /** Honest placeholder for screens that belong to a later phase. */
 export function ComingSoon({ title, description, phase }: { title: string; description: string; phase: string }) {
   return (
-    <section className="card coming-soon">
-      <span className="badge badge-info">{phase}</span>
+    <section className="card coming-soon padded">
+      <span className="badge badge-brand">{phase}</span>
       <h2>{title}</h2>
       <p>{description}</p>
     </section>

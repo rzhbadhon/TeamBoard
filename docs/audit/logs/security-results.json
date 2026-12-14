@@ -1,0 +1,117 @@
+[
+  {
+    "name": "anonymous API access is rejected",
+    "ok": true,
+    "detail": "401 {\"error\":{\"code\":\"unauthorized\",\"message\":\"authentication required\"}}"
+  },
+  {
+    "name": "login does not leak password hashes",
+    "ok": true,
+    "detail": "keys=user,csrf_token"
+  },
+  {
+    "name": "session cookie is HttpOnly, Secure and SameSite=Lax",
+    "ok": true,
+    "detail": "teamboard_session=kbkvinjucZaQwDYVff0SwUcx1DfO2nxkb84JOyAGKnA; Path=/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax"
+  },
+  {
+    "name": "state change without CSRF token is rejected",
+    "ok": true,
+    "detail": "403 {\"error\":{\"code\":\"invalid_csrf_token\",\"message\":\"missing or invalid CSRF token\"}}"
+  },
+  {
+    "name": "state change with a wrong CSRF token is rejected",
+    "ok": true,
+    "detail": "403"
+  },
+  {
+    "name": "state change with a valid CSRF token succeeds",
+    "ok": true,
+    "detail": "201"
+  },
+  {
+    "name": "login rate limit returns 429 after configured failures",
+    "ok": true,
+    "detail": "401,401,401,401,401,401,401,401,401,401,429"
+  },
+  {
+    "name": "admin creates a test user",
+    "ok": true,
+    "detail": "201"
+  },
+  {
+    "name": "each login receives a distinct session token",
+    "ok": true,
+    "detail": "a=61B b=61B"
+  },
+  {
+    "name": "both sessions work before the password change",
+    "ok": true,
+    "detail": "200/200"
+  },
+  {
+    "name": "changing the password invalidates other sessions but keeps the current one",
+    "ok": true,
+    "detail": "change=204 other=401 current=200"
+  },
+  {
+    "name": "disabling a user invalidates sessions and blocks login",
+    "ok": true,
+    "detail": "disable=200 me=401 login=401"
+  },
+  {
+    "name": "logout invalidates the session",
+    "ok": true,
+    "detail": "logout=204 me=401"
+  },
+  {
+    "name": "member can list tasks for upload tests",
+    "ok": true,
+    "detail": "tasks=8"
+  },
+  {
+    "name": "content sniffing rejects a fake PNG",
+    "ok": true,
+    "detail": "400 {\"error\":{\"code\":\"validation_error\",\"message\":\"file contents (text/html; charset=utf-8) do not match the .png extension\""
+  },
+  {
+    "name": "extension allow-list rejects .html",
+    "ok": true,
+    "detail": "400"
+  },
+  {
+    "name": "an allowed text file uploads",
+    "ok": true,
+    "detail": "201"
+  },
+  {
+    "name": "download is permission-checked and served as an attachment with nosniff",
+    "ok": true,
+    "detail": "status=200 disposition=attachment; filename=\"audit-note.txt\""
+  },
+  {
+    "name": "lead cannot download an attachment from another team",
+    "ok": true,
+    "detail": "upload=201 download=403"
+  },
+  {
+    "name": "password policy rejects a short password",
+    "ok": true,
+    "detail": "400 {\"error\":{\"code\":\"validation_error\",\"message\":\"password must be at least 10 characters\"}}"
+  },
+  {
+    "name": "a member cannot change roles through the API",
+    "ok": true,
+    "detail": "403"
+  },
+  {
+    "name": "API errors use the documented envelope",
+    "ok": true,
+    "detail": "404 {\"error\":{\"code\":\"not_found\",\"message\":\"task not found\"}}"
+  },
+  {
+    "name": "no permissive CORS header is sent",
+    "ok": true,
+    "detail": "access-control-allow-origin=null"
+  }
+]

@@ -9,6 +9,7 @@ export const strings = {
     short: 'TB',
   },
   nav: {
+    workspace: 'Workspace',
     overview: 'Overview',
     board: 'Team board',
     myWeek: 'My week',
@@ -95,6 +96,13 @@ export const strings = {
   login: {
     title: 'Sign in',
     subtitle: 'Use your Teamboard account.',
+    headline: 'Weekly work, without the noise.',
+    aside: 'Plan the week, keep ownership clear and see progress at a glance — all in one calm workspace.',
+    highlights: {
+      plan: { title: 'Weekly planning', body: 'Every task belongs to a week and an owner.' },
+      progress: { title: 'Progress at a glance', body: 'Done, in progress, blocked and overdue.' },
+      selfHosted: { title: 'Self-hosted', body: 'Your team, your data.' },
+    },
     username: 'Username',
     password: 'Password',
     submit: 'Sign in',

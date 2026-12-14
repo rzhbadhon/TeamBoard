@@ -1,0 +1,82 @@
+TeamBoard/  (2 levels; runtime/build/history folders excluded at the end)
+
+├── .github/
+    ├── ISSUE_TEMPLATE/  (2 files)
+    ├── workflows/  (2 files)
+    ├── dependabot.yml
+    └── PULL_REQUEST_TEMPLATE.md
+├── cmd/
+    └── teamboard/  (2 files)
+├── deploy/
+    ├── caddy/  (1 files)
+    ├── docker/  (1 files)
+    ├── systemd/  (3 files)
+    ├── DEPLOY.md
+    └── docker-compose.yml
+├── docs/
+    ├── audit/  (152 files)
+    ├── design/  (3 files)
+    ├── reports/  (5 files)
+    ├── API.md
+    ├── ARCHITECTURE.md
+    ├── CONFIGURATION.md
+    └── PLAN.md
+├── internal/
+    ├── auth/  (4 files)
+    ├── config/  (2 files)
+    ├── db/  (13 files)
+    ├── files/  (2 files)
+    ├── http/  (19 files)
+    ├── policy/  (2 files)
+    ├── service/  (19 files)
+    ├── store/  (12 files)
+    └── week/  (2 files)
+├── migrations/
+    ├── 00001_init.sql
+    ├── 00002_tasks.sql
+    ├── 00003_announcements_notifications.sql
+    ├── 00004_attachments.sql
+    └── embed.go
+├── scripts/
+    ├── backup.ps1
+    ├── backup.sh
+    ├── daily-backup.sh
+    ├── e2e-deploy.sh
+    ├── preflight.sh
+    ├── restore.ps1
+    └── restore.sh
+├── web/
+    ├── src/  (37 files)
+    ├── .prettierignore
+    ├── .prettierrc
+    ├── embed.go
+    ├── eslint.config.js
+    ├── index.html
+    ├── package-lock.json
+    ├── package.json
+    ├── tsconfig.json
+    └── vite.config.ts
+├── .dockerignore
+├── .editorconfig
+├── .env.example
+├── .gitattributes
+├── .gitignore
+├── .golangci.yml
+├── .goreleaser.yml
+├── CHANGELOG.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── go.mod
+├── go.sum
+├── LICENSE
+├── README.md
+├── SECURITY.md
+├── sqlc.yaml
+└── Taskfile.yml
+
+Excluded from the tree:
+- `.git/` — git history
+- `web/node_modules/` — local npm install (ignored)
+- `web/dist/` — generated Vite build (only `.gitkeep` is tracked)
+- `data/` — local runtime SQLite DB and uploads (ignored, not tracked)
+- `bin/` — local build output (ignored)

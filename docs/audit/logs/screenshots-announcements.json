@@ -1,0 +1,98 @@
+[
+  {
+    "file": "desktop-admin-announcements.png",
+    "label": "admin announcements (/overview scrolled to panel)",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "file": "mobile-admin-announcements.png",
+    "label": "admin announcements (/overview scrolled to panel)",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "file": "desktop-lead-announcements.png",
+    "label": "lead announcements (/board scrolled to panel)",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "file": "mobile-lead-announcements.png",
+    "label": "lead announcements (/board scrolled to panel)",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "file": "desktop-member-announcements.png",
+    "label": "member announcements (/week scrolled to panel)",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "file": "mobile-member-announcements.png",
+    "label": "member announcements (/week scrolled to panel)",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "file": "desktop-intern-announcements.png",
+    "label": "intern announcements (/week scrolled to panel)",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "file": "mobile-intern-announcements.png",
+    "label": "intern announcements (/week scrolled to panel)",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "file": "desktop-ops-announcements.png",
+    "label": "ops announcements (/week scrolled to panel)",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "file": "mobile-ops-announcements.png",
+    "label": "ops announcements (/week scrolled to panel)",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "file": "desktop-viewer-announcements.png",
+    "label": "viewer announcements (/overview scrolled to panel)",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "file": "mobile-viewer-announcements.png",
+    "label": "viewer announcements (/overview scrolled to panel)",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  }
+]

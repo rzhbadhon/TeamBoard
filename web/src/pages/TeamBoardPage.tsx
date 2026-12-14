@@ -8,6 +8,7 @@ import type { PeopleResponse, Task, TaskResponse, TaskStatus, Team, TeamsRespons
 import { useAuth } from '../auth/context'
 import { AnnouncementsPanel } from '../components/AnnouncementsPanel'
 import { BoardColumn } from '../components/BoardColumn'
+import { Icon } from '../components/Icon'
 import { Modal } from '../components/Modal'
 import { NewTaskForm } from '../components/NewTaskForm'
 import { PageHeader } from '../components/Page'
@@ -133,7 +134,18 @@ export function TeamBoardPage() {
 
   return (
     <div className="page">
-      <PageHeader title={strings.pages.board.title} subtitle={strings.pages.board.subtitle} />
+      <PageHeader
+        title={strings.pages.board.title}
+        subtitle={strings.pages.board.subtitle}
+        actions={
+          canCreate ? (
+            <button type="button" className="button button-primary" onClick={() => setCreating(true)}>
+              <Icon name="plus" size={15} />
+              {strings.board.newTask}
+            </button>
+          ) : undefined
+        }
+      />
 
       {error ? (
         <p className="form-error" role="alert">
@@ -180,11 +192,6 @@ export function TeamBoardPage() {
           </span>
         ) : null}
         {isReadOnly ? <span className="badge badge-neutral">{strings.board.readOnly}</span> : null}
-        {canCreate ? (
-          <button type="button" className="button button-primary" onClick={() => setCreating(true)}>
-            {strings.board.newTask}
-          </button>
-        ) : null}
       </div>
 
       {loading ? (

@@ -7,10 +7,11 @@ import { useAuth } from '../auth/context'
 import { useVisiblePolling } from '../hooks/useVisiblePolling'
 import { strings } from '../i18n/strings'
 import { formatDateTime } from '../lib/tasks'
+import { Icon } from './Icon'
 
 const POLL_INTERVAL_MS = 30_000
 
-/** Bell with unread badge; polls every 30 s while the tab is visible. */
+/** Bell row in the sidebar with an unread badge; polls every 30 s while the tab is visible. */
 export function NotificationsBell() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -62,25 +63,13 @@ export function NotificationsBell() {
     <div className="notifications">
       <button
         type="button"
-        className="notifications-button"
+        className="sidebar-action notifications-button"
         aria-expanded={open}
         aria-label={strings.notifications.open}
         onClick={() => setOpen((current) => !current)}
       >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-        </svg>
+        <Icon name="bell" size={15} />
+        <span>{strings.notifications.title}</span>
         {view.unread_count > 0 ? (
           <span className="notifications-badge">{view.unread_count > 9 ? '9+' : view.unread_count}</span>
         ) : null}

@@ -1,0 +1,82 @@
+[
+  {
+    "file": "desktop-intern-board.png",
+    "label": "/intern team board",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "file": "mobile-intern-board.png",
+    "label": "/intern team board",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "file": "desktop-ops-board.png",
+    "label": "/ops team board",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "file": "mobile-ops-board.png",
+    "label": "/ops team board",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "file": "desktop-member-board.png",
+    "label": "/member team board",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "file": "mobile-member-board.png",
+    "label": "/member team board",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "file": "desktop-admin-empty-board.png",
+    "label": "empty board",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "file": "mobile-admin-empty-board.png",
+    "label": "empty board",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "file": "desktop-member-empty-week.png",
+    "label": "empty My week",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "file": "mobile-member-empty-week.png",
+    "label": "empty My week",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  }
+]

@@ -1,40 +1,85 @@
-/* Design tokens from the Teamboard design brief. */
+/* Teamboard design system — "Evergreen"
+   Warm paper surfaces, deep pine navigation, teal accent. */
 :root {
-  /* Colors */
-  --color-navy: #141a2b;
-  --color-navy-soft: #1e2740;
-  --color-active: #2451c7;
-  --color-page: #f5f6f8;
-  --color-card: #ffffff;
-  --color-border: #e1e4ea;
-  --color-accent: #2451c7;
-  --color-accent-hover: #1d43a8;
-  --color-text: #171a21;
-  --color-muted: #545b6b;
-  --color-done: #17703f;
-  --color-blocked: #a14a00;
-  --color-overdue: #b3261e;
-  --color-danger: #b3261e;
-  --color-danger-soft: #fdecea;
-  --color-success-soft: #e6f4ec;
-  --color-warning-soft: #fdf0e3;
-  --color-info-soft: #e9eefb;
+  /* ---------- Brand ---------- */
+  --color-brand: 15 118 110;        /* teal-700 */
+  --color-brand-hover: 13 100 93;   /* teal-800 */
+  --color-brand-soft: 240 250 247;  /* mint-50 */
+  --color-brand-text: 17 75 70;     /* deep teal */
+  --color-brand-bright: 45 212 191; /* teal-400, dark surfaces */
 
-  /* Typography */
-  --font-heading: 'Space Grotesk', 'Noto Sans Bengali', system-ui, sans-serif;
-  --font-body: 'Inter', 'Noto Sans Bengali', system-ui, sans-serif;
+  /* ---------- Neutrals ---------- */
+  --color-surface: 255 255 255;
+  --color-page: 247 246 242;        /* warm paper */
+  --color-panel: 241 240 235;       /* soft stone */
+  --color-panel-strong: 234 232 225;
 
-  /* Shape and spacing */
-  --radius-card: 12px;
-  --radius-control: 8px;
+  --color-border: 230 228 221;
+  --color-border-hover: 200 196 187;
+
+  --color-text-primary: 27 32 29;
+  --color-text-secondary: 82 88 83;
+  --color-text-muted: 137 143 136;
+
+  /* ---------- Sidebar ---------- */
+  --color-sidebar: 23 35 31;          /* deep pine */
+  --color-sidebar-raised: 31 47 42;
+  --color-sidebar-border: 48 63 57;
+  --color-sidebar-text: 175 188 181;
+  --color-sidebar-muted: 116 133 125;
+
+  /* ---------- Semantic ---------- */
+  --color-success: 22 128 90;
+  --color-success-soft: 236 250 243;
+  --color-success-text: 17 84 60;
+
+  --color-warning: 180 113 15;
+  --color-warning-soft: 253 246 231;
+  --color-warning-text: 118 73 8;
+
+  --color-danger: 190 54 54;
+  --color-danger-soft: 253 240 240;
+  --color-danger-text: 122 36 36;
+
+  --color-info: 45 111 175;
+  --color-info-soft: 238 246 253;
+  --color-info-text: 28 74 120;
+
+  /* ---------- Typography ---------- */
+  --font-body: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+
+  /* ---------- Spacing (4px base) ---------- */
+  --space-0: 0px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --shadow-card: 0 1px 2px rgba(23, 26, 33, 0.05);
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+
+  /* ---------- Shape ---------- */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* ---------- Depth ---------- */
+  --shadow-sm: 0 1px 2px rgb(23 35 31 / 0.05);
+  --shadow-md: 0 4px 12px -2px rgb(23 35 31 / 0.09), 0 2px 4px -2px rgb(23 35 31 / 0.04);
+  --shadow-lg: 0 24px 48px -16px rgb(23 35 31 / 0.28);
+
+  /* ---------- Layout ---------- */
   --sidebar-width: 248px;
+  --topbar-height: 64px;
   --touch-target: 44px;
+
+  /* ---------- Transitions ---------- */
+  --transition-fast: 140ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }

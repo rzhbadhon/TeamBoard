@@ -2,7 +2,8 @@ import { useDraggable } from '@dnd-kit/core'
 
 import type { Task, TaskStatus, User } from '../api/types'
 import { strings } from '../i18n/strings'
-import { canChangeStatus, formatDate, isCarriedOver, nextStatuses } from '../lib/tasks'
+import { canChangeStatus, formatShortDate, isCarriedOver, nextStatuses } from '../lib/tasks'
+import { Icon } from './Icon'
 
 interface TaskCardProps {
   task: Task
@@ -10,6 +11,16 @@ interface TaskCardProps {
   weekStart: string
   onOpen: (task: Task) => void
   onStatus: (task: Task, to: TaskStatus) => void
+}
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase() || '?'
 }
 
 /** A draggable board card. The mobile select replaces drag-and-drop. */
@@ -43,27 +54,39 @@ export function TaskCard({ task, user, weekStart, onOpen, onStatus }: TaskCardPr
       }}
     >
       <div className="task-card-top">
-        <span className="task-title">{task.title}</span>
-        <span className={`badge badge-priority-${task.priority}`}>{strings.priorities[task.priority]}</span>
-      </div>
-
-      <div className="task-meta">
-        <span>{task.assignee_name}</span>
-        {task.due_date ? (
-          <span className={task.overdue ? 'text-overdue' : ''}>
-            {formatDate(task.due_date)}
-            {task.overdue ? ` · ${strings.board.overdue}` : ''}
-          </span>
+        <span className={`task-priority task-priority-${task.priority}`}>
+          <span className="task-priority-dot" aria-hidden="true" />
+          {strings.priorities[task.priority]}
+        </span>
+        {isCarriedOver(task, weekStart) ? (
+          <span className="task-flag">{strings.board.carriedOver}</span>
         ) : null}
       </div>
+
+      <h3 className="task-title">{task.title}</h3>
 
       {task.status === 'blocked' && task.blocked_reason ? (
         <p className="task-block-reason">{task.blocked_reason}</p>
       ) : null}
 
-      {isCarriedOver(task, weekStart) ? (
-        <span className="badge badge-warning">{strings.board.carriedOver}</span>
-      ) : null}
+      <div className="task-footer">
+        <span className="avatar avatar-sm" aria-hidden="true">
+          {initials(task.assignee_name)}
+        </span>
+        <span className="task-assignee" title={task.assignee_name}>
+          {task.assignee_name.split(/\s+/).filter(Boolean)[0] ?? task.assignee_name}
+        </span>
+        {task.due_date ? (
+          <span
+            className={`task-due${task.overdue ? ' task-due-overdue' : ''}`}
+            title={task.overdue ? strings.board.overdue : undefined}
+          >
+            <Icon name="clock" size={11} />
+            {formatShortDate(task.due_date)}
+            {task.overdue ? <span className="visually-hidden"> · {strings.board.overdue}</span> : null}
+          </span>
+        ) : null}
+      </div>
 
       {movable.length > 0 ? (
         <select

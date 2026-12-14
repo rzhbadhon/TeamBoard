@@ -135,20 +135,22 @@ export function MyWeekPage() {
 
   return (
     <div className="page page-narrow-wide">
-      <PageHeader title={strings.pages.myWeek.title} subtitle={strings.pages.myWeek.subtitle} />
+      <PageHeader
+        title={strings.pages.myWeek.title}
+        subtitle={strings.pages.myWeek.subtitle}
+        actions={
+          <label className="filter-field">
+            <span>{strings.week.filterWeek}</span>
+            <input type="date" value={weekDate} onChange={(e) => setWeekDate(e.target.value)} />
+          </label>
+        }
+      />
 
       {error ? (
         <p className="form-error" role="alert">
           {error}
         </p>
       ) : null}
-
-      <div className="filter-bar card">
-        <label className="filter-field">
-          <span>{strings.week.filterWeek}</span>
-          <input type="date" value={weekDate} onChange={(e) => setWeekDate(e.target.value)} />
-        </label>
-      </div>
 
       {loading ? <p className="muted">{strings.common.loading}</p> : null}
 

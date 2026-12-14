@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 
 import { strings } from '../i18n/strings'
+import { Icon } from './Icon'
 
 /** Small accessible modal dialog used by the board and week pages. */
 export function Modal({
@@ -33,7 +34,7 @@ export function Modal({
         <header className="modal-header">
           <h2>{title}</h2>
           <button type="button" className="icon-button" onClick={onClose} aria-label={strings.common.close}>
-            ×
+            <Icon name="close" size={18} />
           </button>
         </header>
         {children}
