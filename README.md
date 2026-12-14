@@ -31,7 +31,7 @@
   translations.
 
 See [docs/PLAN.md](docs/PLAN.md) for the full spec and phase status.
-Phases 1–2 (foundation, auth, people/teams, tasks and board) are implemented.
+Phases 1–3 (foundation, auth, people/teams, tasks and board, overview, announcements and notifications) are implemented.
 The task API is documented in [docs/API.md](docs/API.md).
 
 ## Quick start

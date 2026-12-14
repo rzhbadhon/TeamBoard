@@ -138,6 +138,21 @@ production with secure cookies.
 - Every status change, assignment and edit is written to the `activity`
   table and shown in the task drawer.
 
+## Dashboard, announcements and notifications
+
+- The overview is admin/viewer only (`Actor.CanViewDashboard`). Its four total
+  cards and per-team progress are computed from the very same `ListTasks`
+  result that backs `GET /tasks?bucket=…`, so the numbers cannot drift.
+- Buckets overlap: `overdue` counts any task past due and not done, including
+  blocked ones. `needs_attention` shows up to 10 blocked or overdue tasks.
+- Announcements carry an audience (`team`, `leads`, `everyone`) checked by the
+  policy package; `announcement_reads` tracks seen-by counts per user.
+- Notifications are generated as side effects of task creation, comments, a
+  lead returning a task from review, and new announcements. They never break
+  the underlying action. Disabled users receive none.
+- The notification bell polls `/notifications` every 30 s only while the tab
+  is visible (`useVisiblePolling`), keeping idle traffic near zero.
+
 ## Testing
 
 - Go: unit tests per package and HTTP integration tests with `httptest`
@@ -149,7 +164,7 @@ production with secure cookies.
 ## Phases
 
 This document describes the final shape; the project is built phase by
-phase. Phases 1–2 are implemented: foundation, auth, policy, People and Teams
-management, the app shell, tasks, the team board and My Week. The dashboard,
-announcements and notifications arrive in Phase 3, and packaging in Phase
-4-5. See `docs/PLAN.md`.
+phase. Phases 1–3 are implemented: foundation, auth, policy, People and Teams
+management, the app shell, tasks, the team board, My Week, the overview
+dashboard, announcements and notifications. Packaging arrives in Phase 4-5.
+See `docs/PLAN.md`.

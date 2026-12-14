@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import { apiRequest } from '../api/client'
 import type { Task, TaskResponse, TaskStatus, TasksResponse, User } from '../api/types'
 import { useAuth } from '../auth/context'
+import { AnnouncementsPanel } from '../components/AnnouncementsPanel'
 import { Modal } from '../components/Modal'
 import { PageHeader } from '../components/Page'
 import { TaskDetailsPanel } from '../components/TaskDetailsPanel'
@@ -58,11 +60,15 @@ function WeekTaskRow({
 
 export function MyWeekPage() {
   const { user, meta } = useAuth()
+  const [searchParams] = useSearchParams()
   const [tasks, setTasks] = useState<Task[]>([])
-  const [weekDate, setWeekDate] = useState(todayString())
+  const [weekDate, setWeekDate] = useState(searchParams.get('week') ?? todayString())
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [openTask, setOpenTask] = useState<number | null>(null)
+  const [openTask, setOpenTask] = useState<number | null>(() => {
+    const raw = searchParams.get('task')
+    return raw ? Number(raw) : null
+  })
   const [blockTarget, setBlockTarget] = useState<Task | null>(null)
   const [blockReason, setBlockReason] = useState('')
 
@@ -161,6 +167,8 @@ export function MyWeekPage() {
               renderList(carriedOver)
             )}
           </section>
+
+          <AnnouncementsPanel />
         </>
       ) : null}
 

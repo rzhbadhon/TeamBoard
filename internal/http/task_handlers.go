@@ -58,7 +58,11 @@ type peopleResponse struct {
 }
 
 func (s *Server) listTasks(c *gin.Context) {
-	filter := service.TaskFilter{Status: c.Query("status"), WeekDate: c.Query("week")}
+	filter := service.TaskFilter{
+		Status:   c.Query("status"),
+		WeekDate: c.Query("week"),
+		Bucket:   c.Query("bucket"),
+	}
 	if raw := c.Query("team_id"); raw != "" {
 		id, err := strconv.ParseInt(raw, 10, 64)
 		if err != nil || id <= 0 {

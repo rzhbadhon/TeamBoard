@@ -55,6 +55,15 @@ func TestCanViewTeam(t *testing.T) {
 	}
 }
 
+func TestCanViewDashboard(t *testing.T) {
+	want := map[Role]bool{RoleAdmin: true, RoleViewer: true, RoleLead: false, RoleMember: false}
+	for role, actor := range actors() {
+		if got := actor.CanViewDashboard(); got != want[role] {
+			t.Errorf("%s CanViewDashboard = %v, want %v", role, got, want[role])
+		}
+	}
+}
+
 func TestCanCreateTask(t *testing.T) {
 	// Row: Create / edit / assign / delete tasks.
 	cases := []struct {

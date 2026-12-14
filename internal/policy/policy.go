@@ -61,6 +61,12 @@ func (a Actor) CanViewTeam(teamID int64) bool {
 	}
 }
 
+// CanViewDashboard reports whether the actor may see the overview dashboard:
+// the admin and the read-only viewer (CEO).
+func (a Actor) CanViewDashboard() bool {
+	return a.Role == RoleAdmin || a.Role == RoleViewer
+}
+
 // Task is the slice of a task the policy needs to decide.
 type Task struct {
 	TeamID     int64

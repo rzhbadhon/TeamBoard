@@ -238,14 +238,14 @@ Tables: `users, teams, sessions, tasks, comments, attachments, activity, announc
 **Done when:** lead assigns → member moves to Review → lead approves to Done, in UI and in tests.
 
 ### Phase 3 — Overview, announcements, notifications  (`v0.3.0`)
-- [ ] Tables: announcements, announcement_reads, notifications
-- [ ] Overview dashboard (Viewer home) with totals, team progress, needs attention
-- [ ] Totals link to filtered task lists
-- [ ] Announcements: post (by role rules), audience (leads / everyone), seen-by count
-- [ ] Notifications: new task, comment, returned from review, announcement; unread badge; mark read
-- [ ] Polling every 30 s (pause when tab hidden)
-- [ ] Tests: dashboard numbers equal task-list counts; notification rules
-- [ ] Update API docs
+- [x] Tables: announcements, announcement_reads, notifications
+- [x] Overview dashboard (Viewer home) with totals, team progress, needs attention
+- [x] Totals link to filtered task lists
+- [x] Announcements: post (by role rules), audience (leads / everyone), seen-by count
+- [x] Notifications: new task, comment, returned from review, announcement; unread badge; mark read
+- [x] Polling every 30 s (pause when tab hidden)
+- [x] Tests: dashboard numbers equal task-list counts; notification rules
+- [x] Update API docs
 
 **Done when:** dashboard numbers match task lists in tests; notifications appear for the right users only.
 

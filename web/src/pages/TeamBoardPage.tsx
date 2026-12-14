@@ -1,10 +1,12 @@
 import { DndContext, MouseSensor, useSensor, useSensors } from '@dnd-kit/core'
 import type { DragEndEvent } from '@dnd-kit/core'
 import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import { apiRequest } from '../api/client'
 import type { PeopleResponse, Task, TaskResponse, TaskStatus, Team, TeamsResponse, User } from '../api/types'
 import { useAuth } from '../auth/context'
+import { AnnouncementsPanel } from '../components/AnnouncementsPanel'
 import { BoardColumn } from '../components/BoardColumn'
 import { Modal } from '../components/Modal'
 import { NewTaskForm } from '../components/NewTaskForm'
@@ -17,17 +19,29 @@ function message(err: unknown): string {
   return err instanceof Error ? err.message : strings.common.genericError
 }
 
+const bucketLabels: Record<string, string> = {
+  done: strings.buckets.done,
+  in_progress: strings.buckets.in_progress,
+  blocked: strings.buckets.blocked,
+  overdue: strings.buckets.overdue,
+}
+
 export function TeamBoardPage() {
   const { user, meta } = useAuth()
+  const [searchParams] = useSearchParams()
   const [teams, setTeams] = useState<Team[]>([])
   const [people, setPeople] = useState<User[]>([])
   const [tasks, setTasks] = useState<Task[]>([])
   const [teamId, setTeamId] = useState<number | null>(null)
   const [personId, setPersonId] = useState('')
-  const [weekDate, setWeekDate] = useState(todayString())
+  const [weekDate, setWeekDate] = useState(searchParams.get('week') ?? todayString())
+  const [bucket, setBucket] = useState(searchParams.get('bucket') ?? '')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [openTask, setOpenTask] = useState<number | null>(null)
+  const [openTask, setOpenTask] = useState<number | null>(() => {
+    const raw = searchParams.get('task')
+    return raw ? Number(raw) : null
+  })
   const [creating, setCreating] = useState(false)
   const [blockTarget, setBlockTarget] = useState<Task | null>(null)
   const [blockReason, setBlockReason] = useState('')
@@ -61,6 +75,7 @@ export function TeamBoardPage() {
       if (teamId !== null) params.set('team_id', String(teamId))
       if (personId) params.set('assignee_id', personId)
       if (weekDate) params.set('week', weekDate)
+      if (bucket) params.set('bucket', bucket)
       const res = await apiRequest<{ tasks: Task[] }>(`/tasks?${params.toString()}`)
       setTasks(res.tasks)
     } catch (err) {
@@ -68,7 +83,7 @@ export function TeamBoardPage() {
     } finally {
       setLoading(false)
     }
-  }, [teamId, personId, weekDate])
+  }, [teamId, personId, weekDate, bucket])
 
   useEffect(() => {
     void loadTasks()
@@ -156,6 +171,14 @@ export function TeamBoardPage() {
           <input type="date" value={weekDate} onChange={(e) => setWeekDate(e.target.value)} />
         </label>
         <div className="filter-spacer" />
+        {bucket && bucketLabels[bucket] ? (
+          <span className="badge badge-info filter-chip">
+            {bucketLabels[bucket]}
+            <button type="button" className="filter-chip-clear" aria-label={strings.common.close} onClick={() => setBucket('')}>
+              ×
+            </button>
+          </span>
+        ) : null}
         {isReadOnly ? <span className="badge badge-neutral">{strings.board.readOnly}</span> : null}
         {canCreate ? (
           <button type="button" className="button button-primary" onClick={() => setCreating(true)}>
@@ -229,6 +252,8 @@ export function TeamBoardPage() {
           </form>
         </Modal>
       ) : null}
+
+      {user.role === 'lead' ? <AnnouncementsPanel /> : null}
 
       {openTask !== null ? (
         <TaskDetailsPanel

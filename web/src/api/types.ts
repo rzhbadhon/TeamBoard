@@ -91,6 +91,69 @@ export interface PeopleResponse {
   people: User[]
 }
 
+export type AnnouncementAudience = 'team' | 'leads' | 'everyone'
+
+export interface Announcement {
+  id: number
+  author_id: number
+  author_name: string
+  team_id: number | null
+  team_name: string
+  title: string
+  body: string
+  audience: AnnouncementAudience
+  seen_by: number
+  seen_by_me: boolean
+  created_at: string
+}
+
+export interface AnnouncementsResponse {
+  announcements: Announcement[]
+}
+
+export interface AnnouncementResponse {
+  announcement: Announcement
+}
+
+export interface NotificationItem {
+  id: number
+  type: string
+  title: string
+  body: string
+  link: string
+  read: boolean
+  created_at: string
+}
+
+export interface NotificationsView {
+  notifications: NotificationItem[]
+  unread_count: number
+}
+
+export interface DashboardTotals {
+  done: number
+  in_progress: number
+  blocked: number
+  overdue: number
+}
+
+export interface TeamProgress {
+  team_id: number
+  team_name: string
+  total: number
+  done: number
+  in_progress: number
+  blocked: number
+  overdue: number
+}
+
+export interface Dashboard {
+  week_start: string
+  totals: DashboardTotals
+  teams: TeamProgress[]
+  needs_attention: Task[]
+}
+
 export interface UsersResponse {
   users: User[]
 }

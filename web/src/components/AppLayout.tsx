@@ -4,6 +4,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 import { strings } from '../i18n/strings'
 import type { Role } from '../api/types'
+import { NotificationsBell } from './NotificationsBell'
 
 interface NavItem {
   to: string
@@ -70,6 +71,7 @@ export function AppLayout() {
             {strings.app.short}
           </span>
           <span className="brand-name">{strings.app.name}</span>
+          <NotificationsBell />
         </div>
 
         <nav className="nav" aria-label="Main">

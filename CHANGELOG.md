@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- Overview dashboard (Viewer home): totals for done / in progress / blocked /
+  overdue, progress per team, "needs attention" list; every total links to its
+  filtered task list.
+- Announcements: post by role rules (admin anywhere, lead own team, viewer
+  leads/everyone), audience targeting, seen-by count and mark-as-read.
+- In-app notifications with an unread badge: new task, comment, returned from
+  review, announcement; mark read and mark all read.
+- Polling every 30 seconds for notifications and announcements, paused when the
+  tab is hidden.
+- Notifications bell in the top bar and an Announcements panel shared by the
+  overview, board and My Week pages.
+- `docs/API.md` extended with dashboard, announcement and notification endpoints.
+
+### Changed
+
+- Task list gained a `bucket` filter (done / in-progress / blocked / overdue)
+  matching the dashboard totals exactly.
+- Board gained announcement composer panel (admin/lead/viewer).
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

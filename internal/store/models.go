@@ -19,11 +19,38 @@ type Activity struct {
 	CreatedAt time.Time
 }
 
+type Announcement struct {
+	ID        int64
+	AuthorID  int64
+	TeamID    *int64
+	Title     string
+	Body      string
+	Audience  string
+	CreatedAt time.Time
+}
+
+type AnnouncementRead struct {
+	AnnouncementID int64
+	UserID         int64
+	ReadAt         time.Time
+}
+
 type Comment struct {
 	ID        int64
 	TaskID    int64
 	AuthorID  int64
 	Body      string
+	CreatedAt time.Time
+}
+
+type Notification struct {
+	ID        int64
+	UserID    int64
+	Type      string
+	Title     string
+	Body      string
+	Link      string
+	ReadAt    *time.Time
 	CreatedAt time.Time
 }
 

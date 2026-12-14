@@ -82,12 +82,14 @@ type UpdateTaskInput struct {
 }
 
 // TaskFilter narrows a task list. WeekDate is any date inside the wanted
-// week; the service snaps it to the week start.
+// week; the service snaps it to the week start. Bucket uses the same
+// definitions as the overview dashboard.
 type TaskFilter struct {
 	TeamID     *int64
 	AssigneeID *int64
 	Status     string
 	WeekDate   string
+	Bucket     string
 }
 
 const (
@@ -177,6 +179,9 @@ func (s *Services) ListTasks(ctx context.Context, actor User, filter TaskFilter)
 		}
 		status = filter.Status
 	}
+	if filter.Bucket != "" && !ValidBucket(filter.Bucket) {
+		return nil, Validation("unknown bucket %q", filter.Bucket)
+	}
 
 	weekKey := s.Week.Key(s.Now())
 	if filter.WeekDate != "" {
@@ -209,7 +214,11 @@ func (s *Services) ListTasks(ctx context.Context, actor User, filter TaskFilter)
 		if !p.CanViewTask(policy.Task{TeamID: row.TeamID, AssigneeID: row.AssigneeID}) {
 			continue
 		}
-		tasks = append(tasks, s.taskView(stored, row.AssigneeName, row.TeamName))
+		view := s.taskView(stored, row.AssigneeName, row.TeamName)
+		if filter.Bucket != "" && !TaskInBucket(view, filter.Bucket) {
+			continue
+		}
+		tasks = append(tasks, view)
 	}
 	return tasks, nil
 }
@@ -274,7 +283,9 @@ func (s *Services) CreateTask(ctx context.Context, actor User, in CreateTaskInpu
 		return Task{}, Internal(err)
 	}
 	s.logActivity(ctx, task.ID, actor.ID, "created", "", "", title)
-	return s.taskView(task, assignee.DisplayName, team.Name), nil
+	view := s.taskView(task, assignee.DisplayName, team.Name)
+	s.notifyTaskAssigned(ctx, actor.ID, view)
+	return view, nil
 }
 
 // UpdateTask edits a task's fields and records the changes in its history.
@@ -408,6 +419,9 @@ func (s *Services) ChangeTaskStatus(ctx context.Context, actor User, taskID int6
 	if task.BlockedReason != reason {
 		s.logActivity(ctx, taskID, actor.ID, "status", "blocked_reason", task.BlockedReason, reason)
 	}
+	if task.Status == string(policy.StatusReview) && to != string(policy.StatusDone) && to != string(policy.StatusReview) {
+		s.notifyReviewReturned(ctx, actor, Task{ID: task.ID, TeamID: task.TeamID, AssigneeID: task.AssigneeID, Title: task.Title})
+	}
 	return s.reloadTask(ctx, taskID)
 }
 
@@ -532,6 +546,7 @@ func (s *Services) AddComment(ctx context.Context, actor User, taskID int64, bod
 	if err != nil {
 		return Comment{}, Internal(err)
 	}
+	s.notifyComment(ctx, actor, Task{ID: task.ID, TeamID: task.TeamID, AssigneeID: task.AssigneeID, Title: task.Title}, body)
 	return Comment{
 		ID: row.ID, TaskID: row.TaskID, AuthorID: row.AuthorID,
 		AuthorName: actor.DisplayName, Body: row.Body, CreatedAt: row.CreatedAt,

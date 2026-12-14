@@ -79,6 +79,22 @@ func New(cfg config.Config, svc *service.Services, webFS fs.FS, logger *slog.Log
 			tasks.POST("/:id/approve", s.requireCSRF(), s.approveTask)
 			tasks.POST("/:id/comments", s.requireCSRF(), s.addComment)
 		}
+
+		api.GET("/dashboard", s.requireAuth(), s.requirePasswordChanged(), s.dashboard)
+
+		announcements := api.Group("/announcements", s.requireAuth(), s.requirePasswordChanged())
+		{
+			announcements.GET("", s.listAnnouncements)
+			announcements.POST("", s.requireCSRF(), s.createAnnouncement)
+			announcements.POST("/:id/read", s.requireCSRF(), s.markAnnouncementRead)
+		}
+
+		notifications := api.Group("/notifications", s.requireAuth(), s.requirePasswordChanged())
+		{
+			notifications.GET("", s.listNotifications)
+			notifications.POST("/read-all", s.requireCSRF(), s.markAllNotificationsRead)
+			notifications.POST("/:id/read", s.requireCSRF(), s.markNotificationRead)
+		}
 	}
 
 	s.serveFrontend(r)

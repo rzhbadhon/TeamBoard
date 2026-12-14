@@ -129,11 +129,15 @@ team. The new user must change the password on first login.
 ### GET /api/v1/tasks
 
 Query parameters (all optional): `team_id`, `assignee_id`, `status`,
-`week` (any date inside the wanted week, `YYYY-MM-DD`).
+`week` (any date inside the wanted week, `YYYY-MM-DD`), `bucket`
+(`done`, `in_progress`, `blocked`, `overdue`).
 
 Scope is always enforced: members get only their own tasks, leads only their
 team's, admins and viewers everything. The week filter returns that week's
-tasks **plus unfinished carry-over tasks from earlier weeks**.
+tasks **plus unfinished carry-over tasks from earlier weeks**. Buckets are
+defined exactly as on the dashboard: `done` = status done; `in_progress` =
+doing or review; `blocked` = status blocked; `overdue` = past due and not done
+(buckets may overlap).
 
 → `200 { "tasks": [ … ] }`
 
@@ -197,6 +201,97 @@ with `status: "done"` and `done_at` set.
 CSRF. Anyone who can comment on the task (admin, its team's lead, its
 assignee, viewer). `{ "body": "Looks good" }` → `201 { "comment": … }`.
 
+## Dashboard
+
+### GET /api/v1/dashboard
+
+Admin or viewer only (`403 forbidden` otherwise). Optional query `week`
+(any date in the wanted week). → `200`:
+
+```json
+{
+  "week_start": "2026-12-13",
+  "totals": { "done": 3, "in_progress": 5, "blocked": 2, "overdue": 4 },
+  "teams": [
+    { "team_id": 1, "team_name": "Development", "total": 10,
+      "done": 3, "in_progress": 5, "blocked": 2, "overdue": 4 }
+  ],
+  "needs_attention": [ { "id": 7, "title": "Fix session bug", "...": "..." } ]
+}
+```
+
+Totals and team progress come from the same task list as `GET /tasks`, so each
+number equals `GET /tasks?week=<week_start>&bucket=<name>`'s length.
+`needs_attention` holds up to 10 blocked or overdue tasks.
+
+## Announcements
+
+### GET /api/v1/announcements
+
+Any signed-in user. Returns only announcements the actor may see, newest
+first, with `seen_by` counts and `seen_by_me`:
+
+```json
+{ "announcements": [
+  { "id": 1, "author_id": 4, "author_name": "Demo Viewer", "team_id": null,
+    "team_name": "", "title": "Quarterly update", "body": "…",
+    "audience": "everyone", "seen_by": 2, "seen_by_me": false,
+    "created_at": "2026-12-14T08:00:00Z" }
+] }
+```
+
+Visibility: `everyone` → all; `leads` → admins, leads and viewers; `team` →
+admins and that team's lead/members.
+
+### POST /api/v1/announcements
+
+CSRF. Admin posts to any audience; lead only `team` (own team); viewer only
+`leads` or `everyone`; member never.
+
+```json
+{ "title": "Standup moved", "body": "10:00 from now on",
+  "audience": "team", "team_id": 1 }
+```
+
+`team_id` is required for `audience: "team"`. → `201 { "announcement": … }`.
+Every recipient who can see the announcement also gets a notification.
+
+### POST /api/v1/announcements/:id/read
+
+CSRF. Marks the announcement seen by the actor (idempotent) → `204`.
+Invisible announcement → `403`; unknown id → `404`.
+
+## Notifications
+
+### GET /api/v1/notifications
+
+Any signed-in user, newest first (max 50):
+
+```json
+{
+  "notifications": [
+    { "id": 1, "type": "task_assigned", "title": "New task: Write docs",
+      "body": "", "link": "/week?task=3", "read": false,
+      "created_at": "2026-12-14T08:00:00Z" }
+  ],
+  "unread_count": 1
+}
+```
+
+Types: `task_assigned` (assignee of a new task, not the creator),
+`comment` (assignee and team lead, not the commenter), `review_returned`
+(assignee when a lead moves a review task back), `announcement` (everyone in
+the audience except the author; disabled users none).
+
+### POST /api/v1/notifications/:id/read
+
+CSRF. Marks one of the actor's notifications read → `204`. Another user's
+notification → `404`.
+
+### POST /api/v1/notifications/read-all
+
+CSRF. Marks all of the actor's notifications read → `204`.
+
 ## Permission summary
 
 | Action | Admin | Lead | Member | Viewer |
@@ -207,4 +302,5 @@ assignee, viewer). `{ "body": "Looks good" }` → `201 { "comment": … }`.
 | Approve review → done | ✅ | own team | ❌ | ❌ |
 | See tasks | all | own team | own tasks | all |
 | Comment | ✅ | own team | own tasks | ✅ |
-| Post announcements | ✅ | own team | ❌ | leads or everyone (Phase 3) |
+| Post announcements | ✅ | own team | ❌ | leads or everyone |
+| See dashboard | ✅ | ❌ | ❌ | ✅ |
