@@ -153,6 +153,21 @@ production with secure cookies.
 - The notification bell polls `/notifications` every 30 s only while the tab
   is visible (`useVisiblePolling`), keeping idle traffic near zero.
 
+## Files and packaging
+
+- Uploads live in `internal/files`: extension allow-list, MIME sniffing,
+  random 64-hex-char stored names and 0600 file mode. Download paths are
+  validated to block traversal, served only after the service checks the
+  task permission, and always with `Content-Disposition: attachment`.
+- `teamboard backup` uses SQLite `VACUUM INTO` for a consistent snapshot of a
+  live WAL database and copies the uploads folder plus a manifest. Restore
+  scripts stop first and ask for confirmation.
+- The Docker image builds the frontend and the Go binary in separate stages,
+  runs as `nonroot` on distroless, stores data in `/data`, and uses
+  `teamboard healthcheck` as its HEALTHCHECK (no shell in the final image).
+- GoReleaser builds five target combinations (linux/darwin/windows ×
+  amd64/arm64); the tag workflow also publishes a GHCR image.
+
 ## Testing
 
 - Go: unit tests per package and HTTP integration tests with `httptest`
@@ -164,7 +179,7 @@ production with secure cookies.
 ## Phases
 
 This document describes the final shape; the project is built phase by
-phase. Phases 1–3 are implemented: foundation, auth, policy, People and Teams
+phase. Phases 1–4 are implemented: foundation, auth, policy, People and Teams
 management, the app shell, tasks, the team board, My Week, the overview
-dashboard, announcements and notifications. Packaging arrives in Phase 4-5.
-See `docs/PLAN.md`.
+dashboard, announcements, notifications, attachments and packaging. The
+self-hosting guide arrives in Phase 5. See `docs/PLAN.md`.

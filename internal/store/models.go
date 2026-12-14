@@ -35,6 +35,17 @@ type AnnouncementRead struct {
 	ReadAt         time.Time
 }
 
+type Attachment struct {
+	ID           int64
+	TaskID       int64
+	UploaderID   int64
+	StoredName   string
+	OriginalName string
+	ContentType  string
+	SizeBytes    int64
+	CreatedAt    time.Time
+}
+
 type Comment struct {
 	ID        int64
 	TaskID    int64

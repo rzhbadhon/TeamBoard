@@ -78,6 +78,14 @@ func New(cfg config.Config, svc *service.Services, webFS fs.FS, logger *slog.Log
 			tasks.POST("/:id/status", s.requireCSRF(), s.changeTaskStatus)
 			tasks.POST("/:id/approve", s.requireCSRF(), s.approveTask)
 			tasks.POST("/:id/comments", s.requireCSRF(), s.addComment)
+			tasks.POST("/:id/attachments", s.requireCSRF(), s.uploadAttachment)
+			tasks.GET("/:id/attachments", s.listAttachments)
+		}
+
+		attachments := api.Group("/attachments", s.requireAuth(), s.requirePasswordChanged())
+		{
+			attachments.GET("/:id/download", s.downloadAttachment)
+			attachments.DELETE("/:id", s.requireCSRF(), s.deleteAttachment)
 		}
 
 		api.GET("/dashboard", s.requireAuth(), s.requirePasswordChanged(), s.dashboard)

@@ -250,16 +250,16 @@ Tables: `users, teams, sessions, tasks, comments, attachments, activity, announc
 **Done when:** dashboard numbers match task lists in tests; notifications appear for the right users only.
 
 ### Phase 4 — Polish, files, packaging  (`v0.4.0`)
-- [ ] Table: attachments; upload/download with all section 8 rules
-- [ ] Mobile layout pass on every page
-- [ ] Empty, loading, error states; delete confirmations
-- [ ] Accessibility pass: keyboard navigation, labels, focus styles, contrast
-- [ ] UI strings centralized
-- [ ] `backup` command using SQLite online backup + uploads folder; restore script
-- [ ] Dockerfile (multi-stage, distroless, non-root, healthcheck) + docker-compose
-- [ ] GoReleaser config + release workflow (binaries + GHCR image) on tag
-- [ ] Measure RAM idle and under light load; report numbers
-- [ ] Real screenshots in README and `docs/design/`
+- [x] Table: attachments; upload/download with all section 8 rules
+- [x] Mobile layout pass on every page
+- [x] Empty, loading, error states; delete confirmations
+- [x] Accessibility pass: keyboard navigation, labels, focus styles, contrast
+- [x] UI strings centralized
+- [x] `backup` command using SQLite online backup + uploads folder; restore script
+- [x] Dockerfile (multi-stage, distroless, non-root, healthcheck) + docker-compose
+- [x] GoReleaser config + release workflow (binaries + GHCR image) on tag
+- [x] Measure RAM idle and under light load; report numbers
+- [x] Real screenshots in README and `docs/design/`
 
 **Done when:** `docker compose up` from fresh clone works; release workflow builds artifacts on a test tag; all checks green.
 

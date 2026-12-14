@@ -18,6 +18,7 @@ export const strings = {
     logout: 'Log out',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
+    skipToContent: 'Skip to content',
   },
   roles: {
     admin: 'Admin',
@@ -263,6 +264,17 @@ export const strings = {
     status: 'changed status',
     assigned: 'reassigned',
     updated: 'updated',
+  },
+  attachments: {
+    title: 'Attachments',
+    empty: 'No files yet.',
+    upload: 'Attach file',
+    uploading: 'Uploading…',
+    download: 'Download',
+    delete: 'Delete',
+    deleteConfirm: 'Delete this file? This cannot be undone.',
+    allowed: 'Images, PDF, Office or text files, up to 10 MB.',
+    uploadFailed: 'The file could not be uploaded.',
   },
   week: {
     thisWeek: 'This week',

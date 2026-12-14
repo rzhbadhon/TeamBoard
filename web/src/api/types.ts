@@ -76,6 +76,7 @@ export interface TaskActivity {
 export interface TaskDetails {
   task: Task
   comments: TaskComment[]
+  attachments: Attachment[]
   activity: TaskActivity[]
 }
 
@@ -89,6 +90,17 @@ export interface TaskResponse {
 
 export interface PeopleResponse {
   people: User[]
+}
+
+export interface Attachment {
+  id: number
+  task_id: number
+  uploader_id: number
+  uploader_name: string
+  original_name: string
+  content_type: string
+  size_bytes: number
+  created_at: string
 }
 
 export type AnnouncementAudience = 'team' | 'leads' | 'everyone'

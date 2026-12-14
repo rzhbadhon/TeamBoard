@@ -55,11 +55,12 @@ type Activity struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
-// TaskDetails bundles a task with its comments and history.
+// TaskDetails bundles a task with its comments, attachments and history.
 type TaskDetails struct {
-	Task     Task       `json:"task"`
-	Comments []Comment  `json:"comments"`
-	Activity []Activity `json:"activity"`
+	Task        Task         `json:"task"`
+	Comments    []Comment    `json:"comments"`
+	Attachments []Attachment `json:"attachments"`
+	Activity    []Activity   `json:"activity"`
 }
 
 // CreateTaskInput is what a lead/admin submits for a new task.
@@ -498,9 +499,19 @@ func (s *Services) GetTaskDetails(ctx context.Context, actor User, taskID int64)
 	}
 
 	details := TaskDetails{
-		Task:     s.namedTaskView(task),
-		Comments: make([]Comment, 0, len(commentRows)),
-		Activity: make([]Activity, 0, len(activityRows)),
+		Task:        s.namedTaskView(task),
+		Comments:    make([]Comment, 0, len(commentRows)),
+		Attachments: make([]Attachment, 0),
+		Activity:    make([]Activity, 0, len(activityRows)),
+	}
+	if attachmentRows, err := s.Q.ListAttachmentsByTask(ctx, taskID); err == nil {
+		for _, row := range attachmentRows {
+			details.Attachments = append(details.Attachments, Attachment{
+				ID: row.ID, TaskID: row.TaskID, UploaderID: row.UploaderID, UploaderName: row.UploaderName,
+				OriginalName: row.OriginalName, ContentType: row.ContentType,
+				SizeBytes: row.SizeBytes, CreatedAt: row.CreatedAt,
+			})
+		}
 	}
 	for _, row := range commentRows {
 		details.Comments = append(details.Comments, Comment{

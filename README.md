@@ -8,7 +8,17 @@
 > Simple, fast, self-hosted task management for small teams: leads assign
 > weekly tasks, members update them, leadership sees progress.
 
-![Teamboard screenshot placeholder](docs/design/screenshot-placeholder.svg)
+**Overview — leadership**
+
+![Teamboard overview dashboard](docs/design/overview.png)
+
+**Team board — leads**
+
+![Teamboard team board](docs/design/board.png)
+
+**My week — members**
+
+![Teamboard My week](docs/design/week.png)
 
 ## Why
 
@@ -31,8 +41,9 @@
   translations.
 
 See [docs/PLAN.md](docs/PLAN.md) for the full spec and phase status.
-Phases 1–3 (foundation, auth, people/teams, tasks and board, overview, announcements and notifications) are implemented.
-The task API is documented in [docs/API.md](docs/API.md).
+Phases 1–4 (foundation, auth, people/teams, tasks and board, overview,
+announcements, notifications, file uploads and packaging) are implemented.
+The API is documented in [docs/API.md](docs/API.md).
 
 ## Quick start
 
@@ -80,6 +91,29 @@ Open <http://localhost:5173> and log in.
 | `viewer` | Viewer | – |
 
 Never use the seed data in production.
+
+## Docker
+
+```sh
+# from deploy/ - binds to 127.0.0.1:8080, data lives in a named volume
+docker compose -f deploy/docker-compose.yml up -d --build
+# create the first admin inside the container
+docker compose -f deploy/docker-compose.yml run --rm \
+  -e TEAMBOARD_ADMIN_USERNAME=owner \
+  -e TEAMBOARD_ADMIN_DISPLAY_NAME=Owner \
+  -e TEAMBOARD_ADMIN_PASSWORD='a-long-password' teamboard create-admin
+```
+
+Set `TEAMBOARD_SECURE_COOKIES=true` only when serving over HTTPS (e.g. behind
+a reverse proxy).
+
+## Backup and restore
+
+```sh
+task backup                       # writes ./data/backup (DB + uploads)
+./scripts/backup.sh /path/to/out # Linux/macOS equivalent
+./scripts/restore.sh /path/to/backup   # stop Teamboard first; asks for YES
+```
 
 ## Production build
 

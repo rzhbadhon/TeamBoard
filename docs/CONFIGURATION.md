@@ -45,6 +45,14 @@ bash:
 TEAMBOARD_PORT=9090 TEAMBOARD_TIMEZONE=Asia/Dhaka go run ./cmd/teamboard serve
 ```
 
+## Files and backups
+
+Uploaded attachments are written to `TEAMBOARD_UPLOAD_DIR` with random names;
+`TEAMBOARD_MAX_UPLOAD_MB` limits each upload. `teamboard backup <dir>` writes a
+consistent database snapshot (SQLite `VACUUM INTO`) plus the uploads folder and
+a `manifest.json`; `scripts/restore.*` restores a snapshot after Teamboard has
+been stopped. Keep the upload directory inside your backup plan.
+
 ## Admin bootstrap
 
 There are no default credentials. `teamboard create-admin` creates the first

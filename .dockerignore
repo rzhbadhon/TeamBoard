@@ -1,0 +1,14 @@
+.git
+data
+bin
+web/node_modules
+web/dist/*
+!web/dist/.gitkeep
+.github
+*.log
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+coverage.*

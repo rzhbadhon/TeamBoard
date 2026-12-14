@@ -7,6 +7,11 @@ export function setCsrfToken(token: string | null): void {
   csrfToken = token
 }
 
+/** Returns the current CSRF token for non-JSON requests (uploads). */
+export function getCsrfToken(): string | null {
+  return csrfToken
+}
+
 export class ApiError extends Error {
   readonly status: number
   readonly code: string

@@ -1,0 +1,52 @@
+version: 2
+
+project_name: teamboard
+
+before:
+  hooks:
+    - go mod tidy
+    - npm --prefix web ci
+    - npm --prefix web run build
+
+builds:
+  - id: teamboard
+    main: ./cmd/teamboard
+    binary: teamboard
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+
+archives:
+  - id: teamboard
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - README.md
+      - LICENSE
+      - CHANGELOG.md
+      - .env.example
+      - docs/CONFIGURATION.md
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+
+release:
+  prerelease: auto

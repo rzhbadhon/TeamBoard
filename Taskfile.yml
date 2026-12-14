@@ -71,6 +71,11 @@ tasks:
     cmds:
       - go run ./cmd/teamboard create-admin
 
+  backup:
+    desc: Write a database + uploads snapshot to ./data/backup
+    cmds:
+      - go run ./cmd/teamboard backup ./data/backup
+
   generate:
     desc: Regenerate sqlc code
     cmds:

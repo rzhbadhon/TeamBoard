@@ -7,7 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-14
+## [0.4.0] - 2026-12-14
+
+### Added
+
+- Attachments: uploads with extension allow-list, size limit and content
+  sniffing; random stored names, permission-checked downloads and deletion.
+- Real screenshots for the overview, team board and My Week in the README and
+  `docs/design/`.
+- `backup` CLI command (consistent SQLite snapshot plus uploads) and
+  cross-platform backup/restore scripts.
+- `healthcheck` CLI command for container health checks.
+- Multi-stage distroless non-root Dockerfile with healthcheck and a
+  docker-compose file.
+- GoReleaser config and a tag-triggered release workflow for binaries and a
+  GHCR image.
+- CI packaging job: compose config validation, image build and
+  `goreleaser check`.
+- Skip link and small accessibility improvements.
+
+[Unreleased]: https://github.com/rzhbadhon/TeamBoard/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/rzhbadhon/TeamBoard/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/rzhbadhon/TeamBoard/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/rzhbadhon/TeamBoard/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/rzhbadhon/TeamBoard/releases/tag/v0.1.0
 
 ### Added
 
@@ -81,6 +104,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lint/typecheck/test/build) and Dependabot.
 - `docs/ARCHITECTURE.md` and the Phase 1 report.
 
-[Unreleased]: https://github.com/rzhbadhon/TeamBoard/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/rzhbadhon/TeamBoard/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/rzhbadhon/TeamBoard/releases/tag/v0.1.0

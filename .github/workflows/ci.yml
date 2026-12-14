@@ -62,3 +62,19 @@ jobs:
         run: npm run build
       - name: Audit dependencies
         run: npm audit --audit-level=high
+
+  packaging:
+    name: Compose config, image build and release config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate compose file
+        run: docker compose -f deploy/docker-compose.yml config --quiet
+      - name: Build the production image
+        run: docker compose -f deploy/docker-compose.yml build
+      - name: Validate GoReleaser config
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: latest
+          args: check

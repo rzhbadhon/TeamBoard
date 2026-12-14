@@ -99,6 +99,13 @@ export function formatDate(value: string | null): string {
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+/** Human-readable file size. */
+export function formatSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} kB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
 /** Human-friendly timestamp, e.g. "14 Dec 2026, 10:05". */
 export function formatDateTime(value: string): string {
   const date = new Date(value)

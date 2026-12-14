@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { apiRequest } from '../api/client'
+import { apiRequest, getCsrfToken } from '../api/client'
 import type {
+  Attachment,
   PeopleResponse,
   TaskActivity,
   TaskComment,
@@ -14,6 +15,7 @@ import type {
 } from '../api/types'
 import { useAuth } from '../auth/context'
 import { strings } from '../i18n/strings'
+import { parseErrorBody } from '../lib/errors'
 import {
   canApprove,
   canComment,
@@ -21,6 +23,7 @@ import {
   canEditTask,
   formatDate,
   formatDateTime,
+  formatSize,
   nextStatuses,
   taskStatuses,
 } from '../lib/tasks'
@@ -73,6 +76,8 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
     dueDate: '',
   })
   const [commentBody, setCommentBody] = useState('')
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [uploading, setUploading] = useState(false)
   const [pendingBlock, setPendingBlock] = useState(false)
   const [blockReason, setBlockReason] = useState('')
 
@@ -172,6 +177,46 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
       setError(message(err))
     } finally {
       setBusy(false)
+    }
+  }
+
+  const uploadFile = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!task || !selectedFile) return
+    setUploading(true)
+    setError(null)
+    try {
+      const form = new FormData()
+      form.append('file', selectedFile)
+      // apiRequest sets JSON headers, so uploads use fetch directly.
+      const csrf = getCsrfToken()
+      const response = await fetch(`/api/v1/tasks/${task.id}/attachments`, {
+        method: 'POST',
+        headers: csrf ? { 'X-CSRF-Token': csrf } : undefined,
+        body: form,
+      })
+      if (!response.ok) {
+        const body = await response.text()
+        const parsed = parseErrorBody(body)
+        throw new Error(parsed.message)
+      }
+      setSelectedFile(null)
+      await load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : strings.attachments.uploadFailed)
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const deleteAttachment = async (attachment: Attachment) => {
+    if (!window.confirm(strings.attachments.deleteConfirm)) return
+    setError(null)
+    try {
+      await apiRequest<void>(`/attachments/${attachment.id}`, { method: 'DELETE' })
+      await load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : strings.common.genericError)
     }
   }
 
@@ -418,6 +463,55 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
                 ) : null}
               </>
             )}
+
+            <section className="drawer-section">
+              <h3>{strings.attachments.title}</h3>
+              {details && details.attachments.length > 0 ? (
+                <ul className="attachment-list">
+                  {details.attachments.map((attachment) => (
+                    <li key={attachment.id} className="attachment-item">
+                      <div>
+                        <a
+                          className="link-button"
+                          href={`/api/v1/attachments/${attachment.id}/download`}
+                          download={attachment.original_name}
+                        >
+                          {attachment.original_name}
+                        </a>
+                        <div className="task-meta">
+                          <span>{formatSize(attachment.size_bytes)}</span>
+                          <span>{attachment.uploader_name}</span>
+                          <span className="muted small">{formatDateTime(attachment.created_at)}</span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="button button-small button-danger-ghost"
+                        onClick={() => void deleteAttachment(attachment)}
+                      >
+                        {strings.attachments.delete}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">{strings.attachments.empty}</p>
+              )}
+              {canComment(user, task) ? (
+                <form className="attachment-form" onSubmit={uploadFile}>
+                  <input
+                    type="file"
+                    aria-label={strings.attachments.upload}
+                    accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.md,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp"
+                    onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
+                  />
+                  <span className="field-hint">{strings.attachments.allowed}</span>
+                  <button type="submit" className="button button-small button-primary" disabled={uploading || !selectedFile}>
+                    {uploading ? strings.attachments.uploading : strings.attachments.upload}
+                  </button>
+                </form>
+              ) : null}
+            </section>
 
             <section className="drawer-section">
               <h3>{strings.taskDetails.comments}</h3>

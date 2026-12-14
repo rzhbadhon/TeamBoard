@@ -1,0 +1,21 @@
+services:
+  teamboard:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      # Bind to localhost; put a reverse proxy in front for HTTPS.
+      - "127.0.0.1:8080:8080"
+    environment:
+      TEAMBOARD_ENV: production
+      TEAMBOARD_HOST: 0.0.0.0
+      TEAMBOARD_DB_PATH: /data/teamboard.db
+      TEAMBOARD_UPLOAD_DIR: /data/uploads
+      # Set true only when serving over HTTPS (e.g. behind a reverse proxy).
+      TEAMBOARD_SECURE_COOKIES: "false"
+    volumes:
+      - teamboard-data:/data
+    restart: unless-stopped
+
+volumes:
+  teamboard-data:

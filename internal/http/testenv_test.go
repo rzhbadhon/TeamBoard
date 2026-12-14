@@ -45,6 +45,7 @@ func newTestEnv(t *testing.T, configure ...func(*config.Config)) *testEnv {
 
 	cfg := config.Default()
 	cfg.DBPath = filepath.Join(t.TempDir(), "test.db")
+	cfg.UploadDir = filepath.Join(t.TempDir(), "uploads")
 	for _, fn := range configure {
 		fn(&cfg)
 	}

@@ -55,6 +55,9 @@ export function AppLayout() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        {strings.nav.skipToContent}
+      </a>
       <button
         type="button"
         className="menu-toggle"
@@ -109,7 +112,7 @@ export function AppLayout() {
         </div>
       </aside>
 
-      <main className="content">
+      <main className="content" id="main-content">
         <Outlet />
       </main>
     </div>

@@ -44,9 +44,10 @@ type tasksResponse struct {
 }
 
 type taskDetailsResponse struct {
-	Task     service.Task       `json:"task"`
-	Comments []service.Comment  `json:"comments"`
-	Activity []service.Activity `json:"activity"`
+	Task        service.Task         `json:"task"`
+	Comments    []service.Comment    `json:"comments"`
+	Attachments []service.Attachment `json:"attachments"`
+	Activity    []service.Activity   `json:"activity"`
 }
 
 type commentResponse struct {
@@ -121,7 +122,10 @@ func (s *Server) getTask(c *gin.Context) {
 		s.respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, taskDetailsResponse{Task: details.Task, Comments: details.Comments, Activity: details.Activity})
+	c.JSON(http.StatusOK, taskDetailsResponse{
+		Task: details.Task, Comments: details.Comments,
+		Attachments: details.Attachments, Activity: details.Activity,
+	})
 }
 
 func (s *Server) updateTask(c *gin.Context) {

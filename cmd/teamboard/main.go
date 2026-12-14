@@ -31,6 +31,9 @@ import (
 	"github.com/rzhbadhon/teamboard/web"
 )
 
+// version is set by GoReleaser via -X main.version.
+var version = "dev"
+
 func main() {
 	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
@@ -52,6 +55,10 @@ func run(args []string) error {
 		return createAdminCommand(args)
 	case "seed":
 		return seedCommand(args)
+	case "backup":
+		return backupCommand(args)
+	case "healthcheck":
+		return healthcheckCommand(args)
 	case "help", "-h", "--help":
 		usage()
 		return nil
@@ -63,6 +70,7 @@ func run(args []string) error {
 
 func usage() {
 	fmt.Print(`Teamboard - self-hosted team task manager
+` + version + `
 
 Usage: teamboard <command> [flags]
 
@@ -71,6 +79,8 @@ Commands:
   migrate        Apply the embedded database migrations and exit
   create-admin   Create the first administrator account
   seed           Insert demo teams and one fake account per role
+  backup         Write a consistent database + uploads snapshot
+  healthcheck    Check that the local server answers /healthz
 
 Configuration is read from TEAMBOARD_* environment variables.
 See docs/CONFIGURATION.md for the full list.

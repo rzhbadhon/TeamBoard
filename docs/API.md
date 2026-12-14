@@ -292,6 +292,36 @@ notification → `404`.
 
 CSRF. Marks all of the actor's notifications read → `204`.
 
+## Attachments
+
+Uploads are limited to `TEAMBOARD_MAX_UPLOAD_MB` (10 MB by default). Allowed
+extensions: images (png/jpg/jpeg/gif/webp), PDF, Office (doc/docx/xls/xlsx/
+ppt/pptx/odt/ods/odp) and text (txt/md/csv). The server sniffs the content and
+rejects mismatches (e.g. a PNG renamed to PDF). Files are stored under random
+names outside the database; downloads are authorized and served as
+attachments with `Content-Disposition: attachment` and `nosniff`.
+
+### POST /api/v1/tasks/:id/attachments
+
+CSRF. `multipart/form-data` with a `file` field. Requires the same permission
+as commenting on the task. → `201 { "attachment": { "id": 1, "task_id": 3,
+"uploader_name": "Demo Member", "original_name": "notes.pdf",
+"content_type": "application/pdf", "size_bytes": 18, "created_at": "…" } }`.
+
+### GET /api/v1/tasks/:id/attachments
+
+Visible to users who can see the task → `200 { "attachments": [ … ] }`.
+Task details (`GET /api/v1/tasks/:id`) also include `attachments`.
+
+### GET /api/v1/attachments/:id/download
+
+Any user who can see the task → `200` with the raw file, an attachment
+content disposition and `Cache-Control: private, no-store`.
+
+### DELETE /api/v1/attachments/:id
+
+CSRF. The uploader or a lead/admin of the task's team → `204`.
+
 ## Permission summary
 
 | Action | Admin | Lead | Member | Viewer |
