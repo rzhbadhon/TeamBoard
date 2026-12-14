@@ -40,8 +40,13 @@ preflight script and a full install-to-backup E2E script verify the guide.
 - `go vet`: clean. `golangci-lint`: 0 issues. `govulncheck`: no vulnerabilities.
 - Frontend: eslint clean, `tsc --noEmit` clean, vitest 26/26, Vite build OK.
 - E2E guide run locally under Git Bash with the built binary: preflight, admin creation, health, login, API write, backup and snapshot migration all passed.
-- CI: Go, frontend and packaging jobs green on v0.4.0; a fourth `deploy-e2e` job was added for this phase and runs the guide in a clean Ubuntu container.
-- Release at `v0.4.0` produced all six platform archives and checksums; the GHCR job failed on the uppercase repository name and was fixed for future tags.
+- CI on the final commit: all four jobs green — Go lint/vet/tests, frontend
+  lint/typecheck/tests/build, Docker compose config + image build +
+  `goreleaser check`, and the deploy guide E2E inside a clean `ubuntu:24.04`
+  container.
+- Release at tag `v1.0.0`: both jobs green — GoReleaser produced all six
+  platform archives plus `checksums.txt`, and the GHCR image was published as
+  `ghcr.io/rzhbadhon/teamboard:v1.0.0` and `:latest`.
 
 ## How to check it myself (Windows)
 
@@ -56,7 +61,6 @@ preflight script and a full install-to-backup E2E script verify the guide.
 - Docker is not installed on this Windows machine; the clean-container guide test runs in CI instead of locally.
 - Go heap grows under sustained load (14 MB idle, ~136 MB after 1000 dashboard requests); the <50 MB idle target is met, but a longer soak test is still recommended.
 - No real production Linux host was available; the guide was validated locally and in the CI container, so a live systemd/Caddy run remains the final user-side check.
-- Re-running a tagged Release workflow for an existing GitHub release fails by design; artifacts are produced on the first run.
 
 ## Numbers
 
