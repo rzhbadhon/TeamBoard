@@ -2,24 +2,23 @@
 
 [![CI](https://github.com/rzhbadhon/TeamBoard/actions/workflows/ci.yml/badge.svg)](https://github.com/rzhbadhon/TeamBoard/actions/workflows/ci.yml)
 [![Go](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)](https://go.dev)
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
-[![Status](https://img.shields.io/badge/status-v1.0.0-brightgreen)](docs/PLAN.md)
+[![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-blue)](LICENSE)
+[![Status](https://img.shields.io/badge/status-v1.1.0-brightgreen)](docs/PLAN.md)
 
 > Simple, fast, self-hosted task management for small teams: leads assign
 > weekly tasks, members update them, leadership sees progress.
 
-**Overview — leadership**
+![Teamboard overview dashboard](docs/screenshots/overview.png)
 
-![Teamboard overview dashboard](docs/design/overview.png)
+## Screenshots
 
-**Team board — leads**
-
-![Teamboard team board](docs/design/board.png)
-
-**My week — members**
-
-![Teamboard My week](docs/design/week.png)
-
+| Team board — leads | Task drawer |
+| --- | --- |
+| ![Teamboard team board](docs/screenshots/board.png) | ![Task drawer](docs/screenshots/task.png) |
+| **My week — members** | **Sign in** |
+| ![My week](docs/screenshots/myweek.png) | ![Login](docs/screenshots/login.png) |
+| **Mobile board (390px)** | |
+| ![Mobile board](docs/screenshots/mobile.png) | |
 ## Why
 
 - **Easy UI** for people who are not developers.
@@ -40,8 +39,8 @@
 - English UI; UTF-8 everywhere (Bengali works), strings centralized for
   translations.
 
-Phases 1–5 are implemented and Teamboard is at **v1.0.0**. The API is
-documented in [docs/API.md](docs/API.md), the full spec and roadmap in
+Teamboard is at **v1.1.0**. The API is documented in
+[docs/API.md](docs/API.md), the full spec and roadmap in
 [docs/PLAN.md](docs/PLAN.md).
 
 ## Install
@@ -95,7 +94,8 @@ Open <http://localhost:5173> and log in.
 
 ### Demo accounts
 
-`seed` creates fake accounts (password `DemoPass1234`):
+`seed` creates six fake accounts. It **prints a fresh random password for
+each account once** and refuses to run when `TEAMBOARD_ENV=production`:
 
 | Username | Role | Team |
 | --- | --- | --- |
@@ -106,7 +106,11 @@ Open <http://localhost:5173> and log in.
 | `ops` | Member | Operations |
 | `viewer` | Viewer | – |
 
-Never use the seed data in production.
+Copy the passwords from the `seed` output; they are never stored in plain text
+and are not in this repository. `teamboard dev-reset` (development only) wipes
+the local database, re-migrates and re-seeds it with new random passwords.
+Never use the seed data in production: the server logs a warning at startup if
+demo accounts exist while running in production.
 
 ## Docker
 
@@ -185,4 +189,15 @@ Contributions are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) and the
 
 ## License
 
-[AGPL-3.0](LICENSE). Hosted forks must stay open.
+Teamboard is **source-available** under the
+[PolyForm Noncommercial License 1.0.0](LICENSE):
+
+- **Free** for personal, educational and non-profit use.
+- **Commercial use** — selling it, hosting it as a paid service, or using it
+  inside a for-profit company — needs a separate license. Contact the author
+  on GitHub: [@rzhbadhon](https://github.com/rzhbadhon).
+- Versions released before v1.1.0 remain under **AGPL-3.0**.
+
+## Author
+
+**Razibul Hasan Badhon** — GitHub: <https://github.com/rzhbadhon>

@@ -29,8 +29,9 @@ cd web && npm run dev
 ```
 
 The Vite dev server proxies `/api` to the Go server on `127.0.0.1:8080`.
-Demo accounts all use the password `DemoPass1234` (`admin`, `lead`,
-`member`, `intern`, `ops`, `viewer`).
+`teamboard seed` prints a random password for each demo account (`admin`,
+`lead`, `member`, `intern`, `ops`, `viewer`) once; copy them from the output.
+`teamboard dev-reset` recreates the local database and prints new ones.
 
 ## Before opening a pull request
 
@@ -74,6 +75,13 @@ Commit both the migration and the generated code. Keep
 Bugs: open an issue using the template. Security problems: do **not** open a
 public issue; follow [SECURITY.md](SECURITY.md).
 
-By contributing you agree that your contributions are licensed under the
-project's [AGPL-3.0](LICENSE) license, and you agree to follow the
-[Code of Conduct](CODE_OF_CONDUCT.md).
+## Contributor agreement
+
+Teamboard is **source-available** under the
+[PolyForm Noncommercial License 1.0.0](LICENSE). By contributing you agree
+that your contributions are licensed to the author, Razibul Hasan Badhon
+([@rzhbadhon](https://github.com/rzhbadhon)), under terms that allow the
+author to use, modify, and relicense your contributions — including under
+commercial terms — without restriction. You keep the credit for your work and
+you warrant that you have the right to submit it. You also agree to follow
+the [Code of Conduct](CODE_OF_CONDUCT.md).

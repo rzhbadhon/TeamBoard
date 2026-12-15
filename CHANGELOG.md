@@ -5,7 +5,66 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-15
+
+### Changed
+
+- License: AGPL-3.0 → **PolyForm Noncommercial 1.0.0** (source-available).
+  Free for personal, educational and non-profit use; commercial use needs a
+  separate license from the author. Versions before v1.1.0 stay AGPL-3.0.
+- Added an author credit and a contributor agreement (CONTRIBUTING.md and the
+  pull-request template).
+- README screenshots refreshed for the new design.
+
 ## [Unreleased]
+
+### Changed
+
+- Fully fluid layout: grids use `auto-fit`/ratio tracks so the dashboard fits
+  the viewport width at every size from 1920px down to 320px (verified with an
+  automated overflow audit across overview, board, people, teams, week and
+  notifications); card headers wrap and shrink instead of pushing the page;
+  long tables and lists scroll inside their cards; on phones stat cards show
+  a 2x2 grid with icon-only detail buttons and legacy tables scroll in place.
+
+- New light design system: every colour, radius, shadow, space step and type
+  size lives in `web/src/styles/tokens.css`; shared components under
+  `web/src/components/ui/` (app shell, cards, stat cards, pills, badges,
+  avatars, lists, tables, drawer, empty states, SVG mini-charts). Overview,
+  Team board, My week, the task drawer, login and the mobile layouts were
+  rebuilt on it; zero hex colours outside the token file.
+- Sidebar is a white rounded panel with a green active pill and collapses to
+  icons only; the top bar gains a task/people search, notification bell and
+  user menu; on phones the sidebar becomes a bottom tab bar and the board
+  shows one column with a status tab strip.
+
+### Fixed
+
+- Task drawer accessibility: Escape and backdrop click close it, focus is
+  trapped inside while open and returns to the opening card (unit-tested
+  helpers plus a browser check).
+- Login page no longer calls `/auth/me` when nobody is signed in (the server
+  sets a non-secret `teamboard_signed_in` hint cookie), so a signed-out visit
+  produces no 401 noise.
+- `teamboard seed` refuses to run in production, generates a random password
+  per demo account and prints it once; the server warns at startup when demo
+  accounts exist in a production database. The fixed demo password is gone
+  from the code and all docs.
+- Dashboard endpoint profiled with pprof (new dev-only `--pprof` flag): heap
+  stays flat (≈3 MB in use after 5,000 requests, goroutines constant); the
+  aggregation now runs in a single pass. Added a 5,000-request soak test that
+  fails above 40 MB.
+- Binary size: release builds use `-trimpath -ldflags="-s -w"`
+  (40.0 MB → 27.9 MB on Windows).
+
+### Added
+
+- `teamboard dev-reset` (development only): wipes and re-seeds the local
+  database with fresh random passwords.
+- `docs/VERIFY.md`: what only CI can verify and the Windows commands to verify
+  it locally (WSL/Docker).
+- Task list responses now include `comments_count`, shown on board and week
+  cards.
 
 ## [1.0.0] - 2026-12-14
 
@@ -114,7 +173,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   role-based sidebar layout and embedded production build.
 - Demo seed data: teams Development, Interns, Operations and fake accounts
   covering every role.
-- Open-source files: README, AGPL-3.0 license, contributing guide, code of
+- Project files: README, AGPL-3.0 license (as of this release), contributing guide, code of
   conduct, security policy, issue/PR templates, editor config.
 - Taskfile, GitHub Actions CI (Go lint/vet/test, govulncheck, frontend
   lint/typecheck/test/build) and Dependabot.
