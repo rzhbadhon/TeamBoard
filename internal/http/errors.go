@@ -8,7 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/rzhbadhon/teamboard/internal/service"
+	"github.com/rzhbadhon/Teamboard/internal/service"
 )
 
 // errorBody is the single error shape of the API:

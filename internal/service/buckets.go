@@ -1,6 +1,6 @@
 package service
 
-import "github.com/rzhbadhon/teamboard/internal/policy"
+import "github.com/rzhbadhon/Teamboard/internal/policy"
 
 // Task buckets power the overview dashboard totals and the matching task-list
 // filter, so a dashboard number always equals the length of its filtered list.

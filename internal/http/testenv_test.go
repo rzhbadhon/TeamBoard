@@ -14,12 +14,12 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/rzhbadhon/teamboard/internal/auth"
-	"github.com/rzhbadhon/teamboard/internal/config"
-	"github.com/rzhbadhon/teamboard/internal/db"
-	"github.com/rzhbadhon/teamboard/internal/service"
-	"github.com/rzhbadhon/teamboard/internal/store"
-	"github.com/rzhbadhon/teamboard/internal/week"
+	"github.com/rzhbadhon/Teamboard/internal/auth"
+	"github.com/rzhbadhon/Teamboard/internal/config"
+	"github.com/rzhbadhon/Teamboard/internal/db"
+	"github.com/rzhbadhon/Teamboard/internal/service"
+	"github.com/rzhbadhon/Teamboard/internal/store"
+	"github.com/rzhbadhon/Teamboard/internal/week"
 )
 
 const (

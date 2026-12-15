@@ -9,8 +9,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/rzhbadhon/teamboard/internal/config"
-	"github.com/rzhbadhon/teamboard/internal/service"
+	"github.com/rzhbadhon/Teamboard/internal/config"
+	"github.com/rzhbadhon/Teamboard/internal/service"
 )
 
 func TestFrontendServing(t *testing.T) {

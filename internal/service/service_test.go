@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rzhbadhon/teamboard/internal/config"
-	"github.com/rzhbadhon/teamboard/internal/db"
-	"github.com/rzhbadhon/teamboard/internal/policy"
-	"github.com/rzhbadhon/teamboard/internal/week"
+	"github.com/rzhbadhon/Teamboard/internal/config"
+	"github.com/rzhbadhon/Teamboard/internal/db"
+	"github.com/rzhbadhon/Teamboard/internal/policy"
+	"github.com/rzhbadhon/Teamboard/internal/week"
 )
 
 func newTestServices(t *testing.T) *Services {

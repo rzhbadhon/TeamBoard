@@ -14,7 +14,8 @@ SELECT
     assignee.display_name AS assignee_name,
     assignee.username AS assignee_username,
     creator.display_name AS creator_name,
-    tm.name AS team_name
+    tm.name AS team_name,
+    (SELECT COUNT(*) FROM comments c WHERE c.task_id = t.id) AS comments_count
 FROM tasks t
 JOIN users assignee ON assignee.id = t.assignee_id
 JOIN users creator ON creator.id = t.created_by
@@ -25,7 +26,8 @@ WHERE t.id = ?;
 SELECT
     t.*,
     assignee.display_name AS assignee_name,
-    tm.name AS team_name
+    tm.name AS team_name,
+    (SELECT COUNT(*) FROM comments c WHERE c.task_id = t.id) AS comments_count
 FROM tasks t
 JOIN users assignee ON assignee.id = t.assignee_id
 JOIN teams tm ON tm.id = t.team_id

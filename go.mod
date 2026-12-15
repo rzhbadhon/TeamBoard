@@ -1,4 +1,4 @@
-module github.com/rzhbadhon/teamboard
+module github.com/rzhbadhon/Teamboard
 
 go 1.26.12
 

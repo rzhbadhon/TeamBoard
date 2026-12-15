@@ -23,12 +23,12 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/rzhbadhon/teamboard/internal/config"
-	"github.com/rzhbadhon/teamboard/internal/db"
-	httpapi "github.com/rzhbadhon/teamboard/internal/http"
-	"github.com/rzhbadhon/teamboard/internal/service"
-	"github.com/rzhbadhon/teamboard/internal/week"
-	"github.com/rzhbadhon/teamboard/web"
+	"github.com/rzhbadhon/Teamboard/internal/config"
+	"github.com/rzhbadhon/Teamboard/internal/db"
+	httpapi "github.com/rzhbadhon/Teamboard/internal/http"
+	"github.com/rzhbadhon/Teamboard/internal/service"
+	"github.com/rzhbadhon/Teamboard/internal/week"
+	"github.com/rzhbadhon/Teamboard/web"
 )
 
 // version is set by GoReleaser via -X main.version.
@@ -55,6 +55,8 @@ func run(args []string) error {
 		return createAdminCommand(args)
 	case "seed":
 		return seedCommand(args)
+	case "dev-reset":
+		return devResetCommand(args)
 	case "backup":
 		return backupCommand(args)
 	case "healthcheck":
@@ -78,7 +80,8 @@ Commands:
   serve          Run the web server (default)
   migrate        Apply the embedded database migrations and exit
   create-admin   Create the first administrator account
-  seed           Insert demo teams and one fake account per role
+  seed           Insert demo teams and one fake account per role (never in production)
+  dev-reset      DEV ONLY: wipe the local database, re-migrate and re-seed it
   backup         Write a consistent database + uploads snapshot
   healthcheck    Check that the local server answers /healthz
 
@@ -126,6 +129,7 @@ func newServices(cfg config.Config, conn *sql.DB) (*service.Services, error) {
 
 func serveCommand(args []string) error {
 	fs := flag.NewFlagSet("serve", flag.ContinueOnError)
+	pprofAddr := fs.String("pprof", "", "serve Go pprof on this address, e.g. 127.0.0.1:6060 (development only)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -139,6 +143,24 @@ func serveCommand(args []string) error {
 	svc, err := newServices(cfg, conn)
 	if err != nil {
 		return err
+	}
+
+	// Demo accounts are for local development only; a production database that
+	// still carries them is a security problem worth a loud warning.
+	if cfg.IsProduction() {
+		if demoAccounts, demoErr := svc.DemoAccountsPresent(context.Background()); demoErr == nil && len(demoAccounts) > 0 {
+			logger.Warn("demo accounts exist in a production database; disable or remove them",
+				"users", strings.Join(demoAccounts, ","))
+		}
+	}
+
+	if *pprofAddr != "" {
+		if cfg.IsProduction() {
+			return errors.New("--pprof is disabled when TEAMBOARD_ENV=production")
+		}
+		if err := startPprof(*pprofAddr, logger); err != nil {
+			return err
+		}
 	}
 
 	webFS, err := web.Dist()
@@ -268,6 +290,10 @@ func seedCommand(args []string) error {
 	}
 	defer func() { _ = conn.Close() }()
 
+	if cfg.IsProduction() {
+		return errors.New("refusing to seed demo accounts: TEAMBOARD_ENV=production")
+	}
+
 	svc, err := newServices(cfg, conn)
 	if err != nil {
 		return err
@@ -276,21 +302,28 @@ func seedCommand(args []string) error {
 	if err != nil {
 		return err
 	}
+	printSeedResult(result)
+	return nil
+}
+
+// printSeedResult prints the demo accounts. Passwords are random per run and
+// shown exactly once; they exist nowhere in the source or the docs.
+func printSeedResult(result service.SeedResult) {
 	fmt.Println("demo teams:", strings.Join(result.Teams, ", "))
 	fmt.Println("demo tasks created:", result.Tasks, "(existing tasks are kept)")
-	fmt.Println("demo accounts (password: " + result.Password + "):")
+	fmt.Println("demo accounts:")
 	for _, u := range result.Users {
 		team := u.Team
 		if team == "" {
 			team = "-"
 		}
-		state := "exists"
 		if u.Created {
-			state = "created"
+			fmt.Printf("  %-8s %-14s role=%-7s team=%-12s password: %s\n", u.Username, u.DisplayName, u.Role, team, u.Password)
+			continue
 		}
-		fmt.Printf("  %-8s %-14s role=%-7s team=%-12s %s\n", u.Username, u.DisplayName, u.Role, team, state)
+		fmt.Printf("  %-8s %-14s role=%-7s team=%-12s already exists (password unchanged)\n", u.Username, u.DisplayName, u.Role, team)
 	}
-	return nil
+	fmt.Println("These passwords are shown once. Use `teamboard dev-reset` to start over in development.")
 }
 
 func prompt(reader *bufio.Reader, label, fallback string) string {

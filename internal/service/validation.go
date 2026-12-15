@@ -5,8 +5,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/rzhbadhon/teamboard/internal/auth"
-	"github.com/rzhbadhon/teamboard/internal/policy"
+	"github.com/rzhbadhon/Teamboard/internal/auth"
+	"github.com/rzhbadhon/Teamboard/internal/policy"
 )
 
 var usernamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{2,31}$`)

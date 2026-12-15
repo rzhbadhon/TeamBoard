@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rzhbadhon/teamboard/internal/auth"
-	"github.com/rzhbadhon/teamboard/internal/policy"
-	"github.com/rzhbadhon/teamboard/internal/store"
+	"github.com/rzhbadhon/Teamboard/internal/auth"
+	"github.com/rzhbadhon/Teamboard/internal/policy"
+	"github.com/rzhbadhon/Teamboard/internal/store"
 )
 
 // CreateUserInput is the data an admin supplies when adding a person.

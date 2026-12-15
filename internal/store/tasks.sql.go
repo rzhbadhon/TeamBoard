@@ -120,7 +120,8 @@ SELECT
     assignee.display_name AS assignee_name,
     assignee.username AS assignee_username,
     creator.display_name AS creator_name,
-    tm.name AS team_name
+    tm.name AS team_name,
+    (SELECT COUNT(*) FROM comments c WHERE c.task_id = t.id) AS comments_count
 FROM tasks t
 JOIN users assignee ON assignee.id = t.assignee_id
 JOIN users creator ON creator.id = t.created_by
@@ -147,6 +148,7 @@ type GetTaskWithNamesRow struct {
 	AssigneeUsername string
 	CreatorName      string
 	TeamName         string
+	CommentsCount    int64
 }
 
 func (q *Queries) GetTaskWithNames(ctx context.Context, id int64) (GetTaskWithNamesRow, error) {
@@ -171,6 +173,7 @@ func (q *Queries) GetTaskWithNames(ctx context.Context, id int64) (GetTaskWithNa
 		&i.AssigneeUsername,
 		&i.CreatorName,
 		&i.TeamName,
+		&i.CommentsCount,
 	)
 	return i, err
 }
@@ -179,7 +182,8 @@ const listTasks = `-- name: ListTasks :many
 SELECT
     t.id, t.team_id, t.assignee_id, t.created_by, t.title, t.description, t.priority, t.status, t.blocked_reason, t.due_date, t.week_start, t.created_at, t.updated_at, t.done_at,
     assignee.display_name AS assignee_name,
-    tm.name AS team_name
+    tm.name AS team_name,
+    (SELECT COUNT(*) FROM comments c WHERE c.task_id = t.id) AS comments_count
 FROM tasks t
 JOIN users assignee ON assignee.id = t.assignee_id
 JOIN teams tm ON tm.id = t.team_id
@@ -220,6 +224,7 @@ type ListTasksRow struct {
 	DoneAt        *time.Time
 	AssigneeName  string
 	TeamName      string
+	CommentsCount int64
 }
 
 func (q *Queries) ListTasks(ctx context.Context, arg ListTasksParams) ([]ListTasksRow, error) {
@@ -253,6 +258,7 @@ func (q *Queries) ListTasks(ctx context.Context, arg ListTasksParams) ([]ListTas
 			&i.DoneAt,
 			&i.AssigneeName,
 			&i.TeamName,
+			&i.CommentsCount,
 		); err != nil {
 			return nil, err
 		}

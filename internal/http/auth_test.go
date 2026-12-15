@@ -7,9 +7,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/rzhbadhon/teamboard/internal/auth"
-	"github.com/rzhbadhon/teamboard/internal/config"
-	"github.com/rzhbadhon/teamboard/internal/store"
+	"github.com/rzhbadhon/Teamboard/internal/auth"
+	"github.com/rzhbadhon/Teamboard/internal/config"
+	"github.com/rzhbadhon/Teamboard/internal/store"
 )
 
 func TestHealthzAndMeta(t *testing.T) {

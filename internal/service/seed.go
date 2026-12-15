@@ -2,42 +2,85 @@ package service
 
 import (
 	"context"
+	"crypto/rand"
 	"database/sql"
 	"errors"
+	"math/big"
 	"time"
 
-	"github.com/rzhbadhon/teamboard/internal/auth"
-	"github.com/rzhbadhon/teamboard/internal/policy"
-	"github.com/rzhbadhon/teamboard/internal/store"
-	"github.com/rzhbadhon/teamboard/internal/week"
+	"github.com/rzhbadhon/Teamboard/internal/auth"
+	"github.com/rzhbadhon/Teamboard/internal/policy"
+	"github.com/rzhbadhon/Teamboard/internal/store"
+	"github.com/rzhbadhon/Teamboard/internal/week"
 )
 
-// DemoPassword is the password of every seeded demo account. The accounts
-// are fake and meant for local development only.
-const DemoPassword = "DemoPass1234"
+// DemoUsernames lists the fake accounts the seed command creates. They exist
+// only for local development; the seed command refuses to run in production.
+var DemoUsernames = []string{"admin", "lead", "member", "intern", "ops", "viewer"}
 
-// SeedUser is one demo account that was ensured by SeedDemo.
+// demoPasswordAlphabet avoids characters that are easy to mix up when a
+// generated password is copied from a terminal.
+const demoPasswordAlphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+// generateDemoPassword returns a random 16-character password. Seed passwords
+// are never fixed: each run prints fresh ones once and stores only the hash.
+func generateDemoPassword() (string, error) {
+	const length = 16
+	out := make([]byte, length)
+	max := big.NewInt(int64(len(demoPasswordAlphabet)))
+	for i := range out {
+		n, err := rand.Int(rand.Reader, max)
+		if err != nil {
+			return "", err
+		}
+		out[i] = demoPasswordAlphabet[n.Int64()]
+	}
+	return string(out), nil
+}
+
+// SeedUser is one demo account that was ensured by SeedDemo. Password is only
+// set when this run created the account; it is printed once and never stored.
 type SeedUser struct {
 	Username    string
 	DisplayName string
 	Role        policy.Role
 	Team        string
 	Created     bool
+	Password    string
 }
 
 // SeedResult summarizes what SeedDemo did.
 type SeedResult struct {
-	Teams    []string
-	Users    []SeedUser
-	Tasks    int
-	Password string
+	Teams []string
+	Users []SeedUser
+	Tasks int
+}
+
+// DemoAccountsPresent returns the demo usernames that exist in the database.
+// The server uses it to warn when a production database still carries the
+// accounts created by `teamboard seed`.
+func (s *Services) DemoAccountsPresent(ctx context.Context) ([]string, error) {
+	found := make([]string, 0, len(DemoUsernames))
+	for _, username := range DemoUsernames {
+		_, err := s.Q.GetUserByUsername(ctx, username)
+		switch {
+		case err == nil:
+			found = append(found, username)
+		case errors.Is(err, sql.ErrNoRows):
+			continue
+		default:
+			return nil, Internal(err)
+		}
+	}
+	return found, nil
 }
 
 // SeedDemo ensures the demo teams and one fake account per role exist. It is
-// idempotent: existing rows are left untouched.
+// idempotent: existing rows are left untouched, and new accounts get a random
+// password that is returned only once.
 func (s *Services) SeedDemo(ctx context.Context) (SeedResult, error) {
 	now := s.Now()
-	result := SeedResult{Password: DemoPassword}
+	result := SeedResult{}
 
 	teamNames := []string{"Development", "Interns", "Operations"}
 	teamIDs := make(map[string]int64, len(teamNames))
@@ -77,7 +120,11 @@ func (s *Services) SeedDemo(ctx context.Context) (SeedResult, error) {
 			if !errors.Is(err, sql.ErrNoRows) {
 				return SeedResult{}, Internal(err)
 			}
-			hash, err := auth.HashPassword(DemoPassword)
+			password, err := generateDemoPassword()
+			if err != nil {
+				return SeedResult{}, Internal(err)
+			}
+			hash, err := auth.HashPassword(password)
 			if err != nil {
 				return SeedResult{}, Internal(err)
 			}
@@ -100,6 +147,7 @@ func (s *Services) SeedDemo(ctx context.Context) (SeedResult, error) {
 				return SeedResult{}, Internal(err)
 			}
 			su.Created = true
+			su.Password = password
 		}
 		result.Users = append(result.Users, su)
 	}

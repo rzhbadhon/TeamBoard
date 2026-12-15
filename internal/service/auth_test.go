@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rzhbadhon/teamboard/internal/auth"
+	"github.com/rzhbadhon/Teamboard/internal/auth"
 )
 
 func TestLoginSessionLifecycle(t *testing.T) {

@@ -11,7 +11,7 @@ import (
 	"github.com/pressly/goose/v3"
 	_ "modernc.org/sqlite"
 
-	"github.com/rzhbadhon/teamboard/migrations"
+	"github.com/rzhbadhon/Teamboard/migrations"
 )
 
 // Open opens (and creates if needed) the SQLite database at path with WAL

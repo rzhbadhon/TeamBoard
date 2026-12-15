@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rzhbadhon/teamboard/internal/config"
-	"github.com/rzhbadhon/teamboard/internal/db"
+	"github.com/rzhbadhon/Teamboard/internal/config"
+	"github.com/rzhbadhon/Teamboard/internal/db"
 )
 
 // backupManifest travels with a backup so a restore can check what it holds.

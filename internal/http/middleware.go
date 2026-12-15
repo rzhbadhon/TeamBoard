@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/rzhbadhon/teamboard/internal/auth"
-	"github.com/rzhbadhon/teamboard/internal/service"
+	"github.com/rzhbadhon/Teamboard/internal/auth"
+	"github.com/rzhbadhon/Teamboard/internal/service"
 )
 
 const (
@@ -165,16 +165,35 @@ func (s *Server) setSessionCookie(c *gin.Context, token string, maxAge int) {
 		Secure:   s.cfg.SecureCookies,
 		SameSite: http.SameSiteLaxMode,
 	})
-}
-
-func (s *Server) clearSessionCookie(c *gin.Context) {
+	// Readable hint so the login page can skip /auth/me when nobody is signed
+	// in. It holds no secret: only "1".
 	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     auth.SessionCookieName,
-		Value:    "",
+		Name:     auth.SessionHintCookieName,
+		Value:    "1",
 		Path:     "/",
-		MaxAge:   -1,
-		HttpOnly: true,
+		MaxAge:   maxAge,
+		HttpOnly: false,
 		Secure:   s.cfg.SecureCookies,
 		SameSite: http.SameSiteLaxMode,
 	})
+}
+
+func (s *Server) clearSessionCookie(c *gin.Context) {
+	for _, cookie := range []struct {
+		name     string
+		httpOnly bool
+	}{
+		{auth.SessionCookieName, true},
+		{auth.SessionHintCookieName, false},
+	} {
+		http.SetCookie(c.Writer, &http.Cookie{
+			Name:     cookie.name,
+			Value:    "",
+			Path:     "/",
+			MaxAge:   -1,
+			HttpOnly: cookie.httpOnly,
+			Secure:   s.cfg.SecureCookies,
+			SameSite: http.SameSiteLaxMode,
+		})
+	}
 }

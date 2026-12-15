@@ -6,8 +6,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/rzhbadhon/teamboard/internal/auth"
-	"github.com/rzhbadhon/teamboard/internal/store"
+	"github.com/rzhbadhon/Teamboard/internal/auth"
+	"github.com/rzhbadhon/Teamboard/internal/store"
 )
 
 // Login verifies credentials, applies the rate limit and creates a session.

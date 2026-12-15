@@ -6,7 +6,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/rzhbadhon/teamboard/internal/store"
+	"github.com/rzhbadhon/Teamboard/internal/store"
 )
 
 // ListTeams returns the teams the actor may see: everyone for admins and

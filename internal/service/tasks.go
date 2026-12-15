@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rzhbadhon/teamboard/internal/policy"
-	"github.com/rzhbadhon/teamboard/internal/store"
+	"github.com/rzhbadhon/Teamboard/internal/policy"
+	"github.com/rzhbadhon/Teamboard/internal/store"
 )
 
 // Task is the public view of a task, with display names and computed flags.
@@ -30,6 +30,7 @@ type Task struct {
 	UpdatedAt     time.Time  `json:"updated_at"`
 	DoneAt        *time.Time `json:"done_at"`
 	Overdue       bool       `json:"overdue"`
+	CommentsCount int64      `json:"comments_count"`
 }
 
 // Comment is a task comment with its author's display name.
@@ -216,6 +217,7 @@ func (s *Services) ListTasks(ctx context.Context, actor User, filter TaskFilter)
 			continue
 		}
 		view := s.taskView(stored, row.AssigneeName, row.TeamName)
+		view.CommentsCount = row.CommentsCount
 		if filter.Bucket != "" && !TaskInBucket(view, filter.Bucket) {
 			continue
 		}
@@ -611,7 +613,9 @@ func (s *Services) namedTaskView(row store.GetTaskWithNamesRow) Task {
 		BlockedReason: row.BlockedReason, DueDate: row.DueDate, WeekStart: row.WeekStart,
 		CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt, DoneAt: row.DoneAt,
 	}
-	return s.taskView(stored, row.AssigneeName, row.TeamName)
+	view := s.taskView(stored, row.AssigneeName, row.TeamName)
+	view.CommentsCount = row.CommentsCount
+	return view
 }
 
 func (s *Services) taskView(task store.Task, assigneeName, teamName string) Task {

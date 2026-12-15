@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/rzhbadhon/teamboard/internal/service"
+	"github.com/rzhbadhon/Teamboard/internal/service"
 )
 
 // upload performs a multipart upload against the test engine.

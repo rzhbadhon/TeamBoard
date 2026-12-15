@@ -9,8 +9,13 @@ import (
 	"fmt"
 )
 
-// SessionCookieName is the name of the session cookie.
+// SessionCookieName is the name of the session cookie. It is HttpOnly.
 const SessionCookieName = "teamboard_session"
+
+// SessionHintCookieName is a non-secret, readable flag the frontend uses to
+// decide whether asking /auth/me can succeed. It carries no token, only "1",
+// so a signed-out browser never triggers a 401 on first load.
+const SessionHintCookieName = "teamboard_signed_in"
 
 // tokenBytes is the entropy of session and CSRF tokens.
 const tokenBytes = 32

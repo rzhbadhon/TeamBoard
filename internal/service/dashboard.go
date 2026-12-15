@@ -1,6 +1,10 @@
 package service
 
-import "context"
+import (
+	"context"
+
+	"github.com/rzhbadhon/Teamboard/internal/policy"
+)
 
 // BucketTotals are the four overview numbers.
 type BucketTotals struct {
@@ -49,60 +53,56 @@ func (s *Services) Dashboard(ctx context.Context, actor User, weekDate string) (
 		return Dashboard{}, err
 	}
 
-	var totals BucketTotals
-	for _, task := range tasks {
-		if TaskInBucket(task, BucketDone) {
-			totals.Done++
-		}
-		if TaskInBucket(task, BucketInProgress) {
-			totals.InProgress++
-		}
-		if TaskInBucket(task, BucketBlocked) {
-			totals.Blocked++
-		}
-		if TaskInBucket(task, BucketOverdue) {
-			totals.Overdue++
-		}
-	}
-
 	teams, err := s.Q.ListTeams(ctx)
 	if err != nil {
 		return Dashboard{}, Internal(err)
 	}
-	progress := make([]TeamProgress, 0, len(teams))
-	index := make(map[int64]int, len(teams))
-	for _, team := range teams {
-		index[team.ID] = len(progress)
-		progress = append(progress, TeamProgress{TeamID: team.ID, TeamName: team.Name})
-	}
-	for _, task := range tasks {
-		i, ok := index[task.TeamID]
-		if !ok {
-			continue
-		}
-		row := &progress[i]
-		row.Total++
-		if TaskInBucket(task, BucketDone) {
-			row.Done++
-		}
-		if TaskInBucket(task, BucketInProgress) {
-			row.InProgress++
-		}
-		if TaskInBucket(task, BucketBlocked) {
-			row.Blocked++
-		}
-		if TaskInBucket(task, BucketOverdue) {
-			row.Overdue++
-		}
-	}
 
-	needsAttention := make([]Task, 0, 10)
+	// One pre-sized pass over the task list fills the totals, the per-team rows
+	// and the needs-attention list. The earlier version walked the same slice
+	// three times and allocated a team index map on every request.
+	var totals BucketTotals
+	progress := make([]TeamProgress, len(teams))
+	index := make(map[int64]int, len(teams))
+	for i, team := range teams {
+		index[team.ID] = i
+		progress[i] = TeamProgress{TeamID: team.ID, TeamName: team.Name}
+	}
+	needsAttention := make([]Task, 0, 16)
 	for _, task := range tasks {
-		if task.Status == "blocked" || task.Overdue {
-			needsAttention = append(needsAttention, task)
-			if len(needsAttention) == 10 {
-				break
+		done := task.Status == string(policy.StatusDone)
+		inProgress := TaskInBucket(task, BucketInProgress)
+		blocked := TaskInBucket(task, BucketBlocked)
+		if done {
+			totals.Done++
+		}
+		if inProgress {
+			totals.InProgress++
+		}
+		if blocked {
+			totals.Blocked++
+		}
+		if task.Overdue {
+			totals.Overdue++
+		}
+		if i, ok := index[task.TeamID]; ok {
+			row := &progress[i]
+			row.Total++
+			if done {
+				row.Done++
 			}
+			if inProgress {
+				row.InProgress++
+			}
+			if blocked {
+				row.Blocked++
+			}
+			if task.Overdue {
+				row.Overdue++
+			}
+		}
+		if len(needsAttention) < 10 && (blocked || task.Overdue) {
+			needsAttention = append(needsAttention, task)
 		}
 	}
 

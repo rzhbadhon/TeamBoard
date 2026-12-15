@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rzhbadhon/teamboard/internal/policy"
-	"github.com/rzhbadhon/teamboard/internal/store"
+	"github.com/rzhbadhon/Teamboard/internal/policy"
+	"github.com/rzhbadhon/Teamboard/internal/store"
 )
 
 const (

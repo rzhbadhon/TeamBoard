@@ -7,10 +7,10 @@ import (
 	"database/sql"
 	"time"
 
-	"github.com/rzhbadhon/teamboard/internal/auth"
-	"github.com/rzhbadhon/teamboard/internal/config"
-	"github.com/rzhbadhon/teamboard/internal/store"
-	"github.com/rzhbadhon/teamboard/internal/week"
+	"github.com/rzhbadhon/Teamboard/internal/auth"
+	"github.com/rzhbadhon/Teamboard/internal/config"
+	"github.com/rzhbadhon/Teamboard/internal/store"
+	"github.com/rzhbadhon/Teamboard/internal/week"
 )
 
 // Services wires the dependencies every service method needs.
