@@ -1,48 +1,37 @@
 import { useDraggable } from '@dnd-kit/core'
 
-import type { Task, TaskStatus, User } from '../api/types'
+import type { Task, User } from '../api/types'
 import { strings } from '../i18n/strings'
 import { canChangeStatus, formatShortDate, isCarriedOver, nextStatuses } from '../lib/tasks'
 import { Icon } from './Icon'
+import { Avatar } from './ui/Avatar'
+import { PriorityChip } from './ui/Badge'
 
 interface TaskCardProps {
   task: Task
   user: User
   weekStart: string
   onOpen: (task: Task) => void
-  onStatus: (task: Task, to: TaskStatus) => void
 }
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase() || '?'
-}
-
-/** A draggable board card. The mobile select replaces drag-and-drop. */
-export function TaskCard({ task, user, weekStart, onOpen, onStatus }: TaskCardProps) {
+/** A draggable board card: priority chip, title, blocker note, footer row. */
+export function TaskCard({ task, user, weekStart, onOpen }: TaskCardProps) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
     data: { taskId: task.id },
-    disabled: !nextStatuses(user, task).length,
+    disabled: nextStatuses(user, task).length === 0,
   })
 
-  const style = transform
-    ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` }
-    : undefined
-  const movable = nextStatuses(user, task)
+  const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined
+  const draggable = canChangeStatus(user, task, 'doing')
 
   return (
     <div
       ref={setNodeRef}
       style={style}
       className={`task-card${isDragging ? ' task-card-dragging' : ''}`}
-      {...attributes}
-      {...listeners}
+      {...(draggable ? attributes : {})}
+      {...(draggable ? listeners : {})}
       onClick={() => onOpen(task)}
       role="button"
       tabIndex={0}
@@ -54,13 +43,8 @@ export function TaskCard({ task, user, weekStart, onOpen, onStatus }: TaskCardPr
       }}
     >
       <div className="task-card-top">
-        <span className={`task-priority task-priority-${task.priority}`}>
-          <span className="task-priority-dot" aria-hidden="true" />
-          {strings.priorities[task.priority]}
-        </span>
-        {isCarriedOver(task, weekStart) ? (
-          <span className="task-flag">{strings.board.carriedOver}</span>
-        ) : null}
+        <PriorityChip priority={task.priority} />
+        {isCarriedOver(task, weekStart) ? <span className="badge badge-small badge-neutral">{strings.board.carriedOver}</span> : null}
       </div>
 
       <h3 className="task-title">{task.title}</h3>
@@ -70,44 +54,21 @@ export function TaskCard({ task, user, weekStart, onOpen, onStatus }: TaskCardPr
       ) : null}
 
       <div className="task-footer">
-        <span className="avatar avatar-sm" aria-hidden="true">
-          {initials(task.assignee_name)}
-        </span>
-        <span className="task-assignee" title={task.assignee_name}>
-          {task.assignee_name.split(/\s+/).filter(Boolean)[0] ?? task.assignee_name}
-        </span>
+        <Avatar name={task.assignee_name} size={24} />
         {task.due_date ? (
-          <span
-            className={`task-due${task.overdue ? ' task-due-overdue' : ''}`}
-            title={task.overdue ? strings.board.overdue : undefined}
-          >
-            <Icon name="clock" size={11} />
+          <span className={`task-due${task.overdue ? ' task-due-overdue' : ''}`}>
+            <Icon name="clock" size={13} />
             {formatShortDate(task.due_date)}
             {task.overdue ? <span className="visually-hidden"> · {strings.board.overdue}</span> : null}
           </span>
         ) : null}
+        {task.comments_count > 0 ? (
+          <span className="task-due" title={`${task.comments_count} ${strings.taskDetails.comments}`}>
+            <Icon name="paperclip" size={13} />
+            {task.comments_count}
+          </span>
+        ) : null}
       </div>
-
-      {movable.length > 0 ? (
-        <select
-          className="card-move"
-          aria-label={strings.board.mobileMove}
-          value=""
-          onClick={(event) => event.stopPropagation()}
-          onChange={(event) => {
-            const to = event.target.value as TaskStatus
-            if (to && canChangeStatus(user, task, to)) onStatus(task, to)
-            event.target.value = ''
-          }}
-        >
-          <option value="">{strings.board.mobileMove}</option>
-          {movable.map((status) => (
-            <option key={status} value={status}>
-              {strings.statuses[status]}
-            </option>
-          ))}
-        </select>
-      ) : null}
     </div>
   )
 }

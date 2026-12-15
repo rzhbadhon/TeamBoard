@@ -4,17 +4,36 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { apiRequest } from '../api/client'
-import type { PeopleResponse, Task, TaskResponse, TaskStatus, Team, TeamsResponse, User } from '../api/types'
+import type {
+  PeopleResponse,
+  Task,
+  TaskResponse,
+  TaskStatus,
+  Team,
+  TeamsResponse,
+  User,
+} from '../api/types'
 import { useAuth } from '../auth/context'
-import { AnnouncementsPanel } from '../components/AnnouncementsPanel'
 import { BoardColumn } from '../components/BoardColumn'
 import { Icon } from '../components/Icon'
 import { Modal } from '../components/Modal'
 import { NewTaskForm } from '../components/NewTaskForm'
-import { PageHeader } from '../components/Page'
 import { TaskDetailsPanel } from '../components/TaskDetailsPanel'
+import { Avatar, AvatarStack } from '../components/ui/Avatar'
+import { Badge } from '../components/ui/Badge'
+import { Button } from '../components/ui/Button'
+import { ErrorLine, LoadingLine } from '../components/ui/EmptyState'
 import { strings } from '../i18n/strings'
-import { canCreateTask, canChangeStatus, groupByStatus, startOfWeek, taskStatuses, todayString } from '../lib/tasks'
+import {
+  canChangeStatus,
+  canCreateTask,
+  groupByStatus,
+  shiftDate,
+  startOfWeek,
+  taskStatuses,
+  todayString,
+  weekLabel,
+} from '../lib/tasks'
 
 function message(err: unknown): string {
   return err instanceof Error ? err.message : strings.common.genericError
@@ -27,6 +46,7 @@ const bucketLabels: Record<string, string> = {
   overdue: strings.buckets.overdue,
 }
 
+/** Lead home and the shared board: five columns, week switcher, person filter. */
 export function TeamBoardPage() {
   const { user, meta } = useAuth()
   const [searchParams] = useSearchParams()
@@ -34,7 +54,7 @@ export function TeamBoardPage() {
   const [people, setPeople] = useState<User[]>([])
   const [tasks, setTasks] = useState<Task[]>([])
   const [teamId, setTeamId] = useState<number | null>(null)
-  const [personId, setPersonId] = useState('')
+  const [personId, setPersonId] = useState(searchParams.get('person') ?? '')
   const [weekDate, setWeekDate] = useState(searchParams.get('week') ?? todayString())
   const [bucket, setBucket] = useState(searchParams.get('bucket') ?? '')
   const [loading, setLoading] = useState(true)
@@ -46,6 +66,8 @@ export function TeamBoardPage() {
   const [creating, setCreating] = useState(false)
   const [blockTarget, setBlockTarget] = useState<Task | null>(null)
   const [blockReason, setBlockReason] = useState('')
+  const [personMenuOpen, setPersonMenuOpen] = useState(false)
+  const [mobileStatus, setMobileStatus] = useState<TaskStatus>('todo')
 
   // Leads only ever see their own team; everyone else can pick.
   useEffect(() => {
@@ -84,7 +106,7 @@ export function TeamBoardPage() {
     } finally {
       setLoading(false)
     }
-  }, [teamId, personId, weekDate, bucket])
+  }, [bucket, personId, teamId, weekDate])
 
   useEffect(() => {
     void loadTasks()
@@ -93,6 +115,12 @@ export function TeamBoardPage() {
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 8 } }))
 
   if (!user) return null
+
+  const weekStart = startOfWeek(weekDate, meta?.week_start ?? 'sunday')
+  const groups = groupByStatus(tasks)
+  const canCreate = canCreateTask(user, teamId)
+  const isReadOnly = user.role === 'viewer'
+  const teamPeople = people.filter((person) => (teamId === null ? true : person.team_id === teamId))
 
   const moveTask = async (task: Task, to: TaskStatus, reason = '') => {
     setError(null)
@@ -127,37 +155,86 @@ export function TeamBoardPage() {
     requestStatus(task, to)
   }
 
-  const groups = groupByStatus(tasks)
-  const weekStart = startOfWeek(weekDate, meta?.week_start ?? 'sunday')
-  const canCreate = canCreateTask(user, teamId)
-  const isReadOnly = user.role === 'viewer'
-
   return (
     <div className="page">
-      <PageHeader
-        title={strings.pages.board.title}
-        subtitle={strings.pages.board.subtitle}
-        actions={
-          canCreate ? (
-            <button type="button" className="button button-primary" onClick={() => setCreating(true)}>
-              <Icon name="plus" size={15} />
-              {strings.board.newTask}
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">{strings.pages.board.title}</h1>
+          <p className="page-subtitle">{strings.pages.board.subtitle}</p>
+        </div>
+      </header>
+
+      <div className="board-header">
+        <div className="board-filters">
+          <div className="week-switcher">
+            <button
+              type="button"
+              className="week-switcher-button"
+              aria-label={strings.dashboard.weekOf}
+              onClick={() => setWeekDate(shiftDate(weekDate, -7))}
+            >
+              <Icon name="chevron-left" size={16} />
             </button>
-          ) : undefined
-        }
-      />
+            <span className="week-switcher-label">{weekLabel(weekStart)}</span>
+            <button
+              type="button"
+              className="week-switcher-button"
+              aria-label={strings.dashboard.weekOf}
+              onClick={() => setWeekDate(shiftDate(weekDate, 7))}
+            >
+              <Icon name="chevron-right" size={16} />
+            </button>
+          </div>
 
-      {error ? (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      ) : null}
+          <div className="move-menu-wrap">
+            <button
+              type="button"
+              className="person-filter"
+              aria-expanded={personMenuOpen}
+              onClick={() => setPersonMenuOpen((open) => !open)}
+            >
+              <AvatarStack names={teamPeople.map((person) => person.display_name)} />
+              {personId
+                ? teamPeople.find((person) => String(person.id) === personId)?.display_name ?? strings.board.filterPerson
+                : strings.board.allPeople}
+            </button>
+            {personMenuOpen ? (
+              <div className="person-menu">
+                <button
+                  type="button"
+                  className={`person-menu-item${personId === '' ? ' person-menu-item-active' : ''}`}
+                  onClick={() => {
+                    setPersonId('')
+                    setPersonMenuOpen(false)
+                  }}
+                >
+                  {strings.board.allPeople}
+                </button>
+                {teamPeople.map((person) => (
+                  <button
+                    key={person.id}
+                    type="button"
+                    className={`person-menu-item${personId === String(person.id) ? ' person-menu-item-active' : ''}`}
+                    onClick={() => {
+                      setPersonId(String(person.id))
+                      setPersonMenuOpen(false)
+                    }}
+                  >
+                    <Avatar name={person.display_name} size={24} />
+                    {person.display_name}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
 
-      <div className="filter-bar card">
-        {user.role === 'admin' || user.role === 'viewer' ? (
-          <label className="filter-field">
-            <span>{strings.board.filterTeam}</span>
-            <select value={teamId ?? ''} onChange={(e) => setTeamId(e.target.value ? Number(e.target.value) : null)}>
+          {user.role === 'admin' || user.role === 'viewer' ? (
+            <select
+              className="filter-select"
+              aria-label={strings.board.filterTeam}
+              value={teamId ?? ''}
+              onChange={(event) => setTeamId(event.target.value ? Number(event.target.value) : null)}
+            >
               <option value="">{strings.board.allTeams}</option>
               {teams.map((team) => (
                 <option key={team.id} value={team.id}>
@@ -165,39 +242,54 @@ export function TeamBoardPage() {
                 </option>
               ))}
             </select>
-          </label>
-        ) : null}
-        <label className="filter-field">
-          <span>{strings.board.filterPerson}</span>
-          <select value={personId} onChange={(e) => setPersonId(e.target.value)}>
-            <option value="">{strings.board.allPeople}</option>
-            {people.map((person) => (
-              <option key={person.id} value={person.id}>
-                {person.display_name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="filter-field">
-          <span>{strings.board.filterWeek}</span>
-          <input type="date" value={weekDate} onChange={(e) => setWeekDate(e.target.value)} />
-        </label>
-        <div className="filter-spacer" />
-        {bucket && bucketLabels[bucket] ? (
-          <span className="badge badge-info filter-chip">
-            {bucketLabels[bucket]}
-            <button type="button" className="filter-chip-clear" aria-label={strings.common.close} onClick={() => setBucket('')}>
-              ×
-            </button>
-          </span>
-        ) : null}
-        {isReadOnly ? <span className="badge badge-neutral">{strings.board.readOnly}</span> : null}
+          ) : null}
+
+          {bucket && bucketLabels[bucket] ? (
+            <Badge tone="blue">
+              {bucketLabels[bucket]}
+              <button
+                type="button"
+                className="filter-chip-clear"
+                aria-label={strings.common.close}
+                onClick={() => setBucket('')}
+              >
+                ×
+              </button>
+            </Badge>
+          ) : null}
+          {isReadOnly ? <Badge tone="grey">{strings.board.readOnly}</Badge> : null}
+        </div>
+
+        <div className="board-header-actions">
+          {canCreate ? (
+            <Button variant="primary" icon={<Icon name="plus" size={16} />} onClick={() => setCreating(true)}>
+              {strings.board.newTask}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
-      {loading ? (
-        <p className="muted">{strings.common.loading}</p>
-      ) : (
+      {error ? <ErrorLine message={error} /> : null}
+      {loading ? <LoadingLine /> : null}
+
+      {!loading ? (
         <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+          <div className="mobile-status-tabs" role="tablist" aria-label={strings.nav.board}>
+            {taskStatuses.map((status) => (
+              <button
+                key={status}
+                type="button"
+                role="tab"
+                aria-selected={mobileStatus === status}
+                className={`mobile-status-tab${mobileStatus === status ? ' mobile-status-tab-active' : ''}`}
+                onClick={() => setMobileStatus(status)}
+              >
+                {strings.statuses[status]}
+                <span className="board-count">{groups[status].length}</span>
+              </button>
+            ))}
+          </div>
+
           <div className="board">
             {taskStatuses.map((status) => (
               <BoardColumn
@@ -207,12 +299,12 @@ export function TeamBoardPage() {
                 user={user}
                 weekStart={weekStart}
                 onOpen={(task) => setOpenTask(task.id)}
-                onStatus={requestStatus}
+                active={mobileStatus === status}
               />
             ))}
           </div>
         </DndContext>
-      )}
+      ) : null}
 
       {creating && teamId !== null ? (
         <Modal title={strings.newTask.title} onClose={() => setCreating(false)}>
@@ -249,25 +341,19 @@ export function TeamBoardPage() {
               />
             </div>
             <div className="form-actions">
-              <button type="submit" className="button button-primary" disabled={!blockReason.trim()}>
+              <Button type="submit" variant="primary" disabled={!blockReason.trim()}>
                 {strings.board.confirmBlock}
-              </button>
-              <button type="button" className="button" onClick={() => setBlockTarget(null)}>
+              </Button>
+              <Button variant="ghost" onClick={() => setBlockTarget(null)}>
                 {strings.common.cancel}
-              </button>
+              </Button>
             </div>
           </form>
         </Modal>
       ) : null}
 
-      {user.role === 'lead' ? <AnnouncementsPanel /> : null}
-
       {openTask !== null ? (
-        <TaskDetailsPanel
-          taskId={openTask}
-          onClose={() => setOpenTask(null)}
-          onChanged={() => void loadTasks()}
-        />
+        <TaskDetailsPanel taskId={openTask} onClose={() => setOpenTask(null)} onChanged={() => void loadTasks()} />
       ) : null}
     </div>
   )

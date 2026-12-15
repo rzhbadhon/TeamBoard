@@ -126,3 +126,47 @@ export function formatDateTime(value: string): string {
     minute: '2-digit',
   })
 }
+
+/** The seven dates of the week that starts at weekStart. */
+export function weekDays(weekStart: string): string[] {
+  const start = new Date(`${weekStart}T00:00:00`)
+  if (Number.isNaN(start.getTime())) return []
+  const days: string[] = []
+  for (let i = 0; i < 7; i += 1) {
+    const day = new Date(start)
+    day.setDate(start.getDate() + i)
+    days.push(todayString(day))
+  }
+  return days
+}
+
+/** Short week label, e.g. "13–17 Dec". */
+export function weekLabel(weekStart: string): string {
+  const days = weekDays(weekStart)
+  if (days.length === 0) return weekStart
+  const first = new Date(`${days[0]}T00:00:00`)
+  const last = new Date(`${days[6]}T00:00:00`)
+  const month = last.toLocaleDateString('en-GB', { month: 'short' })
+  return `${first.getDate()}–${last.getDate()} ${month}`
+}
+
+/** Week start dates around `current`, oldest first. */
+export function weekOptions(current: string, back = 3, ahead = 1): string[] {
+  const start = new Date(`${current}T00:00:00`)
+  if (Number.isNaN(start.getTime())) return [current]
+  const out: string[] = []
+  for (let offset = -back; offset <= ahead; offset += 1) {
+    const day = new Date(start)
+    day.setDate(start.getDate() + offset * 7)
+    out.push(todayString(day))
+  }
+  return out
+}
+
+/** Shifts a date by a number of days. */
+export function shiftDate(date: string, days: number): string {
+  const value = new Date(`${date}T00:00:00`)
+  if (Number.isNaN(value.getTime())) return date
+  value.setDate(value.getDate() + days)
+  return todayString(value)
+}

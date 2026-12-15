@@ -45,6 +45,7 @@ function task(overrides: Partial<Task> = {}): Task {
     updated_at: '2026-12-13T10:00:00Z',
     done_at: null,
     overdue: false,
+    comments_count: 0,
     ...overrides,
   }
 }

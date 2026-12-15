@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { DragEvent, FormEvent } from 'react'
 
 import { apiRequest, getCsrfToken } from '../api/client'
 import type {
@@ -27,7 +27,12 @@ import {
   nextStatuses,
   taskStatuses,
 } from '../lib/tasks'
-import { Icon } from '../components/Icon'
+import { Icon } from './Icon'
+import { Avatar } from './ui/Avatar'
+import { PriorityChip, StatusChip } from './ui/Badge'
+import { Button } from './ui/Button'
+import { Drawer } from './ui/Drawer'
+import { ErrorLine, LoadingLine } from './ui/EmptyState'
 
 interface TaskDetailsPanelProps {
   taskId: number
@@ -60,7 +65,7 @@ function activityLine(entry: TaskActivity): string {
   }
 }
 
-/** Right-hand drawer with a task's fields, comments and history. */
+/** Right-hand task drawer: fields, status pills, uploads, comments, history. */
 export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPanelProps) {
   const { user } = useAuth()
   const [details, setDetails] = useState<TaskDetails | null>(null)
@@ -79,6 +84,8 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
   const [commentBody, setCommentBody] = useState('')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [dropActive, setDropActive] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [pendingBlock, setPendingBlock] = useState(false)
   const [blockReason, setBlockReason] = useState('')
 
@@ -181,24 +188,21 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
     }
   }
 
-  const uploadFile = async (event: FormEvent) => {
-    event.preventDefault()
+  const uploadFile = async () => {
     if (!task || !selectedFile) return
     setUploading(true)
     setError(null)
     try {
-      const form = new FormData()
-      form.append('file', selectedFile)
-      // apiRequest sets JSON headers, so uploads use fetch directly.
+      const body = new FormData()
+      body.append('file', selectedFile)
       const csrf = getCsrfToken()
       const response = await fetch(`/api/v1/tasks/${task.id}/attachments`, {
         method: 'POST',
         headers: csrf ? { 'X-CSRF-Token': csrf } : undefined,
-        body: form,
+        body,
       })
       if (!response.ok) {
-        const body = await response.text()
-        const parsed = parseErrorBody(body)
+        const parsed = parseErrorBody(await response.text())
         throw new Error(parsed.message)
       }
       setSelectedFile(null)
@@ -217,7 +221,7 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
       await apiRequest<void>(`/attachments/${attachment.id}`, { method: 'DELETE' })
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : strings.common.genericError)
+      setError(message(err))
     }
   }
 
@@ -255,118 +259,128 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
     }
   }
 
+  const onDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault()
+    setDropActive(false)
+    const file = event.dataTransfer.files?.[0]
+    if (file) setSelectedFile(file)
+  }
+
   const teamPeople = task ? people.filter((person) => person.team_id === task.team_id) : []
   const movable = task ? nextStatuses(user, task) : []
 
   return (
-    <div className="drawer-backdrop" role="presentation" onMouseDown={onClose}>
-      <aside
-        className="drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-label={strings.taskDetails.title}
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <header className="drawer-header">
-          <h2>{strings.taskDetails.title}</h2>
-          <button type="button" className="icon-button" onClick={onClose} aria-label={strings.common.close}>
-            <Icon name="close" size={18} />
-          </button>
-        </header>
+    <Drawer title={strings.taskDetails.title} onClose={onClose}>
+      {loading ? <LoadingLine /> : null}
+      {error ? <ErrorLine message={error} /> : null}
 
-        {loading ? <p className="muted">{strings.taskDetails.loading}</p> : null}
-        {error ? (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        ) : null}
-
-        {task ? (
-          <>
-            {editing ? (
-              <form className="edit-form" onSubmit={saveEdit}>
+      {task ? (
+        <>
+          {editing ? (
+            <form className="drawer-section" onSubmit={saveEdit}>
+              <div className="field">
+                <label htmlFor="edit-title">{strings.newTask.taskTitle}</label>
+                <input id="edit-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+              </div>
+              <div className="field">
+                <label htmlFor="edit-description">{strings.newTask.description}</label>
+                <textarea
+                  id="edit-description"
+                  rows={4}
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                />
+              </div>
+              <div className="field-row">
                 <div className="field">
-                  <label htmlFor="edit-title">{strings.newTask.taskTitle}</label>
-                  <input
-                    id="edit-title"
-                    value={form.title}
-                    onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor="edit-description">{strings.newTask.description}</label>
-                  <textarea
-                    id="edit-description"
-                    rows={4}
-                    value={form.description}
-                    onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  />
-                </div>
-                <div className="field-row">
-                  <div className="field">
-                    <label htmlFor="edit-priority">{strings.newTask.priority}</label>
-                    <select
-                      id="edit-priority"
-                      value={form.priority}
-                      onChange={(e) => setForm({ ...form, priority: e.target.value as TaskPriority })}
-                    >
-                      <option value="low">{strings.priorities.low}</option>
-                      <option value="normal">{strings.priorities.normal}</option>
-                      <option value="high">{strings.priorities.high}</option>
-                    </select>
-                  </div>
-                  <div className="field">
-                    <label htmlFor="edit-due">{strings.newTask.dueDate}</label>
-                    <input
-                      id="edit-due"
-                      type="date"
-                      value={form.dueDate}
-                      onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
-                    />
-                  </div>
-                </div>
-                <div className="field">
-                  <label htmlFor="edit-assignee">{strings.newTask.assignee}</label>
+                  <label htmlFor="edit-priority">{strings.newTask.priority}</label>
                   <select
-                    id="edit-assignee"
-                    value={form.assigneeId}
-                    onChange={(e) => setForm({ ...form, assigneeId: e.target.value })}
+                    id="edit-priority"
+                    value={form.priority}
+                    onChange={(e) => setForm({ ...form, priority: e.target.value as TaskPriority })}
                   >
-                    {teamPeople.map((person) => (
-                      <option key={person.id} value={person.id}>
-                        {person.display_name}
-                      </option>
-                    ))}
+                    <option value="low">{strings.priorities.low}</option>
+                    <option value="normal">{strings.priorities.normal}</option>
+                    <option value="high">{strings.priorities.high}</option>
                   </select>
                 </div>
+                <div className="field">
+                  <label htmlFor="edit-due">{strings.newTask.dueDate}</label>
+                  <input
+                    id="edit-due"
+                    type="date"
+                    value={form.dueDate}
+                    onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="edit-assignee">{strings.newTask.assignee}</label>
+                <select
+                  id="edit-assignee"
+                  value={form.assigneeId}
+                  onChange={(e) => setForm({ ...form, assigneeId: e.target.value })}
+                >
+                  {teamPeople.map((person) => (
+                    <option key={person.id} value={person.id}>
+                      {person.display_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-actions">
+                <Button type="submit" variant="primary" disabled={busy}>
+                  {busy ? strings.taskDetails.saving : strings.taskDetails.save}
+                </Button>
+                <Button variant="ghost" onClick={() => setEditing(false)} disabled={busy}>
+                  {strings.common.cancel}
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <div className="drawer-section">
+                <div className="drawer-task-meta">
+                  <PriorityChip priority={task.priority} />
+                  <StatusChip status={task.status} overdue={task.overdue} />
+                  {task.overdue ? (
+                    <span className="badge badge-small badge-tone-red">{strings.board.overdue}</span>
+                  ) : null}
+                </div>
+                <h2 className="drawer-task-title">{task.title}</h2>
+                <p className="drawer-description">{task.description || strings.taskDetails.noDescription}</p>
                 <div className="form-actions">
-                  <button type="submit" className="button button-primary" disabled={busy}>
-                    {busy ? strings.taskDetails.saving : strings.taskDetails.save}
-                  </button>
-                  <button type="button" className="button button-ghost" onClick={() => setEditing(false)} disabled={busy}>
-                    {strings.common.cancel}
-                  </button>
+                  {canEditTask(user, task) ? (
+                    <Button size="sm" variant="secondary" icon={<Icon name="edit" size={14} />} onClick={startEditing} disabled={busy}>
+                      {strings.taskDetails.edit}
+                    </Button>
+                  ) : null}
+                  {canApprove(user, task) ? (
+                    <Button size="sm" variant="primary" onClick={() => void approve()} disabled={busy}>
+                      {strings.taskDetails.approve}
+                    </Button>
+                  ) : null}
+                  {canDeleteTask(user, task) ? (
+                    <Button size="sm" variant="danger" icon={<Icon name="trash" size={14} />} onClick={() => void remove()} disabled={busy}>
+                      {strings.taskDetails.delete}
+                    </Button>
+                  ) : null}
                 </div>
-              </form>
-            ) : (
-              <>
-                <div className="drawer-title-row">
-                  <h3 className="drawer-task-title">{task.title}</h3>
-                  <span className={`badge badge-priority-${task.priority}`}>
-                    {strings.priorities[task.priority]}
-                  </span>
-                </div>
-                <p className="task-description">{task.description || strings.taskDetails.noDescription}</p>
+              </div>
 
+              <div className="inner-panel">
                 <dl className="meta-grid">
                   <div>
                     <dt>{strings.taskDetails.assignee}</dt>
-                    <dd>{task.assignee_name}</dd>
+                    <dd className="cell-person">
+                      <Avatar name={task.assignee_name} size={24} />
+                      {task.assignee_name}
+                    </dd>
                   </div>
                   <div>
                     <dt>{strings.taskDetails.status}</dt>
                     <dd>
-                      <span className={`badge badge-status-${task.status}`}>{strings.statuses[task.status]}</span>
+                      <StatusChip status={task.status} />
                     </dd>
                   </div>
                   <div>
@@ -375,49 +389,36 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
                   </div>
                   <div>
                     <dt>{strings.taskDetails.dueDate}</dt>
-                    <dd className={task.overdue ? 'text-overdue' : ''}>
+                    <dd className={task.overdue ? 'task-due-overdue' : ''}>
                       {task.due_date ? formatDate(task.due_date) : '–'}
-                      {task.overdue ? ` · ${strings.board.overdue}` : ''}
                     </dd>
                   </div>
                   <div>
                     <dt>{strings.taskDetails.week}</dt>
                     <dd>{formatDate(task.week_start)}</dd>
                   </div>
+                  <div>
+                    <dt>{strings.taskDetails.priority}</dt>
+                    <dd>{strings.priorities[task.priority]}</dd>
+                  </div>
                 </dl>
+              </div>
 
-                {task.status === 'blocked' && task.blocked_reason ? (
-                  <p className="notice notice-warning">
-                    <strong>{strings.taskDetails.blockedReason}:</strong> {task.blocked_reason}
-                  </p>
-                ) : null}
+              {task.status === 'blocked' && task.blocked_reason ? (
+                <p className="notice notice-warning">
+                  <strong>{strings.taskDetails.blockedReason}:</strong> {task.blocked_reason}
+                </p>
+              ) : null}
 
-                <div className="drawer-actions">
-                  {canEditTask(user, task) ? (
-                    <button type="button" className="button button-small button-ghost" onClick={startEditing} disabled={busy}>
-                      {strings.taskDetails.edit}
-                    </button>
-                  ) : null}
-                  {canApprove(user, task) ? (
-                    <button type="button" className="button button-small button-primary" onClick={() => void approve()} disabled={busy}>
-                      {strings.taskDetails.approve}
-                    </button>
-                  ) : null}
-                  {canDeleteTask(user, task) ? (
-                    <button type="button" className="button button-small button-danger-ghost" onClick={() => void remove()} disabled={busy}>
-                      {strings.taskDetails.delete}
-                    </button>
-                  ) : null}
-                </div>
-
-                {movable.length > 0 ? (
-                  <div className="status-actions" aria-label={strings.taskDetails.moveTo}>
-                    <span className="status-actions-label">{strings.taskDetails.moveTo}:</span>
+              {movable.length > 0 ? (
+                <div className="drawer-section">
+                  <span className="field-label">{strings.taskDetails.moveTo}</span>
+                  <div className="segmented" role="group" aria-label={strings.taskDetails.moveTo}>
                     {movable.map((status) => (
                       <button
                         key={status}
                         type="button"
-                        className="button button-small button-ghost"
+                        className="segmented-button"
                         disabled={busy}
                         onClick={() => {
                           if (status === 'blocked') {
@@ -432,144 +433,179 @@ export function TaskDetailsPanel({ taskId, onClose, onChanged }: TaskDetailsPane
                       </button>
                     ))}
                   </div>
-                ) : null}
 
-                {pendingBlock ? (
-                  <form
-                    className="block-form"
-                    onSubmit={(event) => {
-                      event.preventDefault()
-                      void moveTo('blocked', blockReason)
-                    }}
-                  >
-                    <div className="field">
-                      <label htmlFor="block-reason">{strings.board.blockedReason}</label>
-                      <input
-                        id="block-reason"
-                        value={blockReason}
-                        placeholder={strings.board.reasonPlaceholder}
-                        onChange={(e) => setBlockReason(e.target.value)}
-                        autoFocus
-                      />
+                  {pendingBlock ? (
+                    <form
+                      className="block-form"
+                      onSubmit={(event) => {
+                        event.preventDefault()
+                        void moveTo('blocked', blockReason)
+                      }}
+                    >
+                      <div className="field">
+                        <label htmlFor="block-reason">{strings.board.blockedReason}</label>
+                        <input
+                          id="block-reason"
+                          value={blockReason}
+                          placeholder={strings.board.reasonPlaceholder}
+                          onChange={(e) => setBlockReason(e.target.value)}
+                          autoFocus
+                        />
+                      </div>
+                      <div className="form-actions">
+                        <Button type="submit" variant="primary" size="sm" disabled={busy || !blockReason.trim()}>
+                          {strings.board.confirmBlock}
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => setPendingBlock(false)}>
+                          {strings.common.cancel}
+                        </Button>
+                      </div>
+                    </form>
+                  ) : null}
+                </div>
+              ) : null}
+            </>
+          )}
+
+          <section className="drawer-section">
+            <h3 className="drawer-section-title">{strings.attachments.title}</h3>
+            {details && details.attachments.length > 0 ? (
+              <div>
+                {details.attachments.map((attachment) => (
+                  <div key={attachment.id} className="attachment-row">
+                    <div className="list-row-text">
+                      <a
+                        className="attachment-name link-button"
+                        href={`/api/v1/attachments/${attachment.id}/download`}
+                        download={attachment.original_name}
+                      >
+                        {attachment.original_name}
+                      </a>
+                      <span className="attachment-meta">
+                        {formatSize(attachment.size_bytes)} · {attachment.uploader_name} ·{' '}
+                        {formatDateTime(attachment.created_at)}
+                      </span>
                     </div>
-                    <div className="form-actions">
-                      <button type="submit" className="button button-primary button-small" disabled={busy || !blockReason.trim()}>
-                        {strings.board.confirmBlock}
-                      </button>
-                      <button type="button" className="button button-small button-ghost" onClick={() => setPendingBlock(false)}>
-                        {strings.common.cancel}
-                      </button>
-                    </div>
-                  </form>
-                ) : null}
-              </>
+                    <Button size="sm" variant="ghost" onClick={() => void deleteAttachment(attachment)}>
+                      {strings.attachments.delete}
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="muted">{strings.attachments.empty}</p>
             )}
 
-            <section className="drawer-section">
-              <h3>{strings.attachments.title}</h3>
-              {details && details.attachments.length > 0 ? (
-                <ul className="attachment-list">
-                  {details.attachments.map((attachment) => (
-                    <li key={attachment.id} className="attachment-item">
-                      <div>
-                        <a
-                          className="link-button"
-                          href={`/api/v1/attachments/${attachment.id}/download`}
-                          download={attachment.original_name}
-                        >
-                          {attachment.original_name}
-                        </a>
-                        <div className="task-meta">
-                          <span>{formatSize(attachment.size_bytes)}</span>
-                          <span>{attachment.uploader_name}</span>
-                          <span className="muted small">{formatDateTime(attachment.created_at)}</span>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        className="button button-small button-danger-ghost"
-                        onClick={() => void deleteAttachment(attachment)}
-                      >
-                        {strings.attachments.delete}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="muted">{strings.attachments.empty}</p>
-              )}
-              {canComment(user, task) ? (
-                <form className="attachment-form" onSubmit={uploadFile}>
+            {canComment(user, task) ? (
+              <div className="drawer-section">
+                <div
+                  className={`drop-zone${dropActive ? ' drop-zone-active' : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => fileInputRef.current?.click()}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      fileInputRef.current?.click()
+                    }
+                  }}
+                  onDragOver={(event) => {
+                    event.preventDefault()
+                    setDropActive(true)
+                  }}
+                  onDragLeave={() => setDropActive(false)}
+                  onDrop={onDrop}
+                >
+                  <span className="drop-zone-icon" aria-hidden="true">
+                    <Icon name="upload" size={16} />
+                  </span>
+                  {selectedFile ? selectedFile.name : strings.attachments.dropHint}
+                  <span className="field-hint">{strings.attachments.allowed}</span>
                   <input
+                    ref={fileInputRef}
                     type="file"
                     aria-label={strings.attachments.upload}
                     accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.md,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp"
                     onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
                   />
-                  <span className="field-hint">{strings.attachments.allowed}</span>
-                  <button type="submit" className="button button-small button-primary" disabled={uploading || !selectedFile}>
+                </div>
+                <div className="form-actions">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={uploading || !selectedFile}
+                    onClick={() => void uploadFile()}
+                  >
                     {uploading ? strings.attachments.uploading : strings.attachments.upload}
-                  </button>
-                </form>
-              ) : null}
-            </section>
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+          </section>
 
-            <section className="drawer-section">
-              <h3>{strings.taskDetails.comments}</h3>
-              {details && details.comments.length > 0 ? (
-                <ul className="comment-list">
-                  {details.comments.map((comment) => (
-                    <li key={comment.id} className="comment">
-                      <div className="comment-header">
-                        <strong>{comment.author_name}</strong>
-                        <span className="muted">{formatDateTime(comment.created_at)}</span>
-                      </div>
-                      <p>{comment.body}</p>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="muted">{strings.taskDetails.noComments}</p>
-              )}
-              {canComment(user, task) ? (
-                <form className="comment-form" onSubmit={addComment}>
+          <section className="drawer-section">
+            <h3 className="drawer-section-title">{strings.taskDetails.comments}</h3>
+            {details && details.comments.length > 0 ? (
+              <div className="comment-thread">
+                {details.comments.map((comment) => (
+                  <div key={comment.id} className="comment">
+                    <Avatar name={comment.author_name} size={32} />
+                    <div className="comment-bubble">
+                      <span className="comment-author">{comment.author_name}</span>{' '}
+                      <span className="comment-time">{formatDateTime(comment.created_at)}</span>
+                      <p className="comment-body">{comment.body}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="muted">{strings.taskDetails.noComments}</p>
+            )}
+            {canComment(user, task) ? (
+              <form className="comment-thread" onSubmit={addComment}>
+                <div className="field">
+                  <label htmlFor="comment-body" className="visually-hidden">
+                    {strings.taskDetails.commentPlaceholder}
+                  </label>
                   <textarea
+                    id="comment-body"
                     rows={2}
                     value={commentBody}
                     placeholder={strings.taskDetails.commentPlaceholder}
-                    aria-label={strings.taskDetails.commentPlaceholder}
                     onChange={(e) => setCommentBody(e.target.value)}
                   />
-                  <button type="submit" className="button button-small button-primary" disabled={busy || !commentBody.trim()}>
+                </div>
+                <div className="form-actions">
+                  <Button type="submit" variant="primary" size="sm" disabled={busy || !commentBody.trim()}>
                     {busy ? strings.taskDetails.posting : strings.taskDetails.addComment}
-                  </button>
-                </form>
-              ) : null}
-            </section>
+                  </Button>
+                </div>
+              </form>
+            ) : null}
+          </section>
 
-            <section className="drawer-section">
-              <h3>{strings.taskDetails.activity}</h3>
-              {details && details.activity.length > 0 ? (
-                <ul className="activity-list">
-                  {details.activity.map((entry) => (
-                    <li key={entry.id}>
-                      <span className="activity-dot" aria-hidden="true" />
-                      <div>
-                        <p>
-                          <strong>{entry.actor_name}</strong> {activityLine(entry)}
-                        </p>
-                        <span className="muted small">{formatDateTime(entry.created_at)}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="muted">{strings.taskDetails.noActivity}</p>
-              )}
-            </section>
-          </>
-        ) : null}
-      </aside>
-    </div>
+          <section className="drawer-section">
+            <h3 className="drawer-section-title">{strings.taskDetails.activity}</h3>
+            {details && details.activity.length > 0 ? (
+              <div className="timeline">
+                {details.activity.map((entry) => (
+                  <div className="timeline-item" key={entry.id}>
+                    <span className="timeline-dot" aria-hidden="true" />
+                    <div>
+                      <p className="timeline-text">
+                        <strong>{entry.actor_name}</strong> {activityLine(entry)}
+                      </p>
+                      <span className="timeline-time">{formatDateTime(entry.created_at)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="muted">{strings.taskDetails.noActivity}</p>
+            )}
+          </section>
+        </>
+      ) : null}
+    </Drawer>
   )
 }

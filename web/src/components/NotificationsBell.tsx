@@ -1,109 +1,77 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { apiRequest } from '../api/client'
-import type { NotificationItem, NotificationsView } from '../api/types'
-import { useAuth } from '../auth/context'
-import { useVisiblePolling } from '../hooks/useVisiblePolling'
 import { strings } from '../i18n/strings'
+import { useNotifications } from '../hooks/useNotifications'
 import { formatDateTime } from '../lib/tasks'
 import { Icon } from './Icon'
 
-const POLL_INTERVAL_MS = 30_000
-
-/** Bell row in the sidebar with an unread badge; polls every 30 s while the tab is visible. */
+/** Round bell button in the top bar with an unread badge and a small panel. */
 export function NotificationsBell() {
-  const { user } = useAuth()
-  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const [view, setView] = useState<NotificationsView>({ notifications: [], unread_count: 0 })
-  const [error, setError] = useState<string | null>(null)
-
-  const load = useCallback(async () => {
-    try {
-      setView(await apiRequest<NotificationsView>('/notifications'))
-      setError(null)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : strings.common.genericError)
-    }
-  }, [])
+  const navigate = useNavigate()
+  const { view, error, markRead, markAll } = useNotifications()
+  const wrapRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    void load()
-  }, [load])
-  useVisiblePolling(() => {
-    void load()
-  }, POLL_INTERVAL_MS)
-
-  if (!user) return null
-
-  const openNotification = async (notification: NotificationItem) => {
-    try {
-      if (!notification.read) {
-        await apiRequest<void>(`/notifications/${notification.id}/read`, { method: 'POST' })
-      }
-      setOpen(false)
-      await load()
-      if (notification.link) navigate(notification.link)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : strings.common.genericError)
+    const onDocMouseDown = (event: MouseEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false)
     }
-  }
+    document.addEventListener('mousedown', onDocMouseDown)
+    return () => document.removeEventListener('mousedown', onDocMouseDown)
+  }, [])
 
-  const markAll = async () => {
+  const openNotification = async (index: number) => {
+    const notification = view.notifications[index]
     try {
-      await apiRequest<void>('/notifications/read-all', { method: 'POST' })
-      await load()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : strings.common.genericError)
+      await markRead(notification)
+      setOpen(false)
+      if (notification.link) navigate(notification.link)
+    } catch {
+      // The panel keeps working; polling retries on the next tick.
     }
   }
 
   return (
-    <div className="notifications">
+    <div className="notifications" ref={wrapRef}>
       <button
         type="button"
-        className="sidebar-action notifications-button"
-        aria-expanded={open}
+        className="bell-button"
         aria-label={strings.notifications.open}
+        aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
-        <Icon name="bell" size={15} />
-        <span>{strings.notifications.title}</span>
+        <Icon name="bell" size={18} />
         {view.unread_count > 0 ? (
-          <span className="notifications-badge">{view.unread_count > 9 ? '9+' : view.unread_count}</span>
+          <span className="bell-badge">{view.unread_count > 9 ? '9+' : view.unread_count}</span>
         ) : null}
       </button>
 
       {open ? (
         <div className="notifications-panel card" role="dialog" aria-label={strings.notifications.title}>
           <div className="panel-header">
-            <h2>{strings.notifications.title}</h2>
+            <h2 className="card-title">{strings.notifications.title}</h2>
             {view.unread_count > 0 ? (
               <button type="button" className="link-button small" onClick={() => void markAll()}>
                 {strings.notifications.markAll}
               </button>
             ) : null}
           </div>
-          {error ? (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          ) : null}
+          {error ? <p className="error-line">{error}</p> : null}
           {view.notifications.length === 0 ? (
             <p className="muted">{strings.notifications.empty}</p>
           ) : (
             <ul className="notification-list">
-              {view.notifications.map((notification) => (
+              {view.notifications.map((notification, index) => (
                 <li key={notification.id}>
                   <button
                     type="button"
                     className={`notification-item${notification.read ? '' : ' notification-unread'}`}
-                    onClick={() => void openNotification(notification)}
+                    onClick={() => void openNotification(index)}
                   >
                     <span className="notification-title">{notification.title}</span>
                     {notification.body ? <span className="notification-body">{notification.body}</span> : null}
-                    <span className="notification-time muted small">{formatDateTime(notification.created_at)}</span>
+                    <span className="notification-time">{formatDateTime(notification.created_at)}</span>
                   </button>
                 </li>
               ))}

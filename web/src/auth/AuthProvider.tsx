@@ -5,6 +5,11 @@ import { apiRequest, setCsrfToken } from '../api/client'
 import type { AuthResponse, Meta, User } from '../api/types'
 import { AuthContext } from './context'
 
+/** Reads the non-secret hint cookie the server sets on login. */
+function hasSessionHint(): boolean {
+  return document.cookie.split(';').some((part) => part.trim() === 'teamboard_signed_in=1')
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [meta, setMeta] = useState<Meta | null>(null)
@@ -33,7 +38,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         // Meta is cosmetic; the app still works without it.
       }
-      await refresh()
+      // Only ask who we are when the browser carries the sign-in hint cookie.
+      // Without it the login page never fires /auth/me, so a signed-out visit
+      // produces no 401 in the console.
+      if (hasSessionHint()) {
+        await refresh()
+      } else {
+        setCsrfToken(null)
+        setUser(null)
+      }
       if (!cancelled) setLoading(false)
     }
     void bootstrap()

@@ -10,23 +10,24 @@ interface BoardColumnProps {
   user: User
   weekStart: string
   onOpen: (task: Task) => void
-  onStatus: (task: Task, to: TaskStatus) => void
+  /** Mobile shows one column at a time. */
+  active?: boolean
 }
 
-/** One droppable board column. */
-export function BoardColumn({ status, tasks, user, weekStart, onOpen, onStatus }: BoardColumnProps) {
+/** One droppable board column on a `--surface-2` panel. */
+export function BoardColumn({ status, tasks, user, weekStart, onOpen, active = false }: BoardColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: status })
 
   return (
     <section
       ref={setNodeRef}
-      className={`board-column${isOver ? ' board-column-over' : ''}`}
+      className={`board-column${isOver ? ' board-column-over' : ''}${active ? ' board-column-mobile-active' : ''}`}
       data-status={status}
       aria-label={strings.statuses[status]}
     >
       <header className="board-column-header">
         <h2 className="board-column-title">
-          <span className="status-dot" aria-hidden="true" />
+          <span className={`column-dot column-dot-${status}`} aria-hidden="true" />
           {strings.statuses[status]}
         </h2>
         <span className="board-count" aria-label={`${tasks.length} ${strings.board.taskCount}`}>
@@ -36,14 +37,7 @@ export function BoardColumn({ status, tasks, user, weekStart, onOpen, onStatus }
       <div className="board-column-body">
         {tasks.length === 0 ? <p className="board-empty">{strings.board.noTasks}</p> : null}
         {tasks.map((task) => (
-          <TaskCard
-            key={task.id}
-            task={task}
-            user={user}
-            weekStart={weekStart}
-            onOpen={onOpen}
-            onStatus={onStatus}
-          />
+          <TaskCard key={task.id} task={task} user={user} weekStart={weekStart} onOpen={onOpen} />
         ))}
       </div>
     </section>

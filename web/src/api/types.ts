@@ -50,6 +50,7 @@ export interface Task {
   updated_at: string
   done_at: string | null
   overdue: boolean
+  comments_count: number
 }
 
 export interface TaskComment {

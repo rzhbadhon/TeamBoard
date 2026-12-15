@@ -13,6 +13,11 @@ import { useAuth } from '../auth/context'
 import { strings } from '../i18n/strings'
 import { postableAudiences } from '../lib/announcements'
 import { formatDateTime } from '../lib/tasks'
+import { Icon } from './Icon'
+import { Badge } from './ui/Badge'
+import { Button } from './ui/Button'
+import { Card } from './ui/Card'
+import { EmptyState, ErrorLine, LoadingLine } from './ui/EmptyState'
 
 function message(err: unknown): string {
   return err instanceof Error ? err.message : strings.common.genericError
@@ -29,7 +34,7 @@ function audienceLabel(audience: AnnouncementAudience): string {
   }
 }
 
-/** Announcement feed with an optional composer, shared by Overview, Board and My week. */
+/** Announcement feed with an optional composer. Lives on the Overview. */
 export function AnnouncementsPanel() {
   const { user } = useAuth()
   const [items, setItems] = useState<Announcement[]>([])
@@ -108,21 +113,18 @@ export function AnnouncementsPanel() {
   }
 
   return (
-    <section className="card announcements-card">
-      <div className="panel-header">
-        <h2>{strings.announcements.title}</h2>
-        {audiences.length > 0 && !composing ? (
-          <button type="button" className="button button-small" onClick={startComposing}>
-            {strings.announcements.new}
-          </button>
-        ) : null}
-      </div>
-
-      {error ? (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      ) : null}
+    <Card
+      title={strings.announcements.title}
+      info={strings.announcements.composerHint}
+      action={
+        audiences.length > 0 && !composing ? (
+          <Button size="sm" variant="secondary" onClick={startComposing}>
+            {strings.dashboard.newAnnouncement}
+          </Button>
+        ) : undefined
+      }
+    >
+      {error ? <ErrorLine message={error} /> : null}
 
       {composing ? (
         <form className="announcement-form" onSubmit={post}>
@@ -168,56 +170,60 @@ export function AnnouncementsPanel() {
             ) : null}
           </div>
           <div className="form-actions">
-            <button
-              type="submit"
-              className="button button-primary button-small"
-              disabled={busy || !title.trim() || !body.trim()}
-            >
+            <Button type="submit" variant="primary" size="sm" disabled={busy || !title.trim() || !body.trim()}>
               {busy ? strings.announcements.posting : strings.announcements.post}
-            </button>
-            <button type="button" className="button button-small" onClick={() => setComposing(false)}>
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setComposing(false)}>
               {strings.common.cancel}
-            </button>
+            </Button>
           </div>
         </form>
       ) : null}
 
-      {loading ? (
-        <p className="muted">{strings.common.loading}</p>
-      ) : items.length === 0 ? (
-        <p className="muted">{strings.announcements.empty}</p>
-      ) : (
-        <ul className="announcement-list">
-          {items.map((announcement) => (
-            <li key={announcement.id} className="announcement">
-              <div className="announcement-header">
-                <strong>{announcement.title}</strong>
-                <span className="muted small">{formatDateTime(announcement.created_at)}</span>
-              </div>
-              <p className="announcement-body">{announcement.body}</p>
-              <div className="announcement-meta">
-                <span className="badge badge-neutral">
-                  {audienceLabel(announcement.audience)}
-                  {announcement.team_name ? ` · ${announcement.team_name}` : ''}
+      {loading ? <LoadingLine /> : null}
+
+      {!loading && items.length === 0 ? (
+        <EmptyState
+          icon={<Icon name="pin" size={22} />}
+          message={strings.announcements.empty}
+          actionLabel={audiences.length > 0 ? strings.dashboard.newAnnouncement : undefined}
+          onAction={audiences.length > 0 ? startComposing : undefined}
+        />
+      ) : null}
+
+      {items.length > 0 ? (
+        <div className="list">
+          {items.slice(0, 4).map((announcement) => (
+            <div className="announcement-row" key={announcement.id}>
+              <span className="announcement-icon" aria-hidden="true">
+                <Icon name="pin" size={16} />
+              </span>
+              <div className="list-row-text">
+                <span className="announcement-title">{announcement.title}</span>
+                <span className="announcement-meta">
+                  <Badge tone="accent">
+                    {audienceLabel(announcement.audience)}
+                    {announcement.team_name ? ` · ${announcement.team_name}` : ''}
+                  </Badge>
+                  <span>{formatDateTime(announcement.created_at)}</span>
+                  <span>
+                    {strings.announcements.seenBy} {announcement.seen_by}
+                  </span>
+                  {!announcement.seen_by_me ? (
+                    <button
+                      type="button"
+                      className="link-button small"
+                      onClick={() => void markSeen(announcement.id)}
+                    >
+                      {strings.announcements.markSeen}
+                    </button>
+                  ) : null}
                 </span>
-                <span className="muted small">{announcement.author_name}</span>
-                <span className="muted small">
-                  {strings.announcements.seenBy} {announcement.seen_by}
-                </span>
-                {!announcement.seen_by_me ? (
-                  <button
-                    type="button"
-                    className="link-button small"
-                    onClick={() => void markSeen(announcement.id)}
-                  >
-                    {strings.announcements.markSeen}
-                  </button>
-                ) : null}
               </div>
-            </li>
+            </div>
           ))}
-        </ul>
-      )}
-    </section>
+        </div>
+      ) : null}
+    </Card>
   )
 }

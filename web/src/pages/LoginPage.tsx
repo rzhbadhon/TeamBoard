@@ -4,9 +4,11 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import { useAuth } from '../auth/context'
 import { Icon } from '../components/Icon'
+import { Button } from '../components/ui/Button'
 import { strings } from '../i18n/strings'
 import { roleHome } from '../lib/roles'
 
+/** Single centred card on the page background: logo, title, fields, action. */
 export function LoginPage() {
   const { user, login, meta } = useAuth()
   const navigate = useNavigate()
@@ -45,94 +47,56 @@ export function LoginPage() {
     }
   }
 
-  const appName = meta?.app_name ?? strings.app.name
-  const highlights = [
-    strings.login.highlights.plan,
-    strings.login.highlights.progress,
-    strings.login.highlights.selfHosted,
-  ]
-
   return (
     <div className="auth-page">
-      <div className="auth-shell">
-        <aside className="auth-aside">
-          <div className="auth-aside-top">
-            <div className="brand">
-              <div className="brand-mark" aria-hidden="true">
-                <Icon name="kanban" size={19} />
-              </div>
-              <span className="brand-name">{appName}</span>
-            </div>
+      <div className="auth-card">
+        <div className="auth-logo">
+          <span className="brand-mark" aria-hidden="true">
+            <Icon name="kanban" size={18} />
+          </span>
+          <span className="brand-name">{meta?.app_name ?? strings.app.name}</span>
+        </div>
+
+        <div>
+          <h1 className="auth-title">{strings.login.title}</h1>
+          <p className="auth-subtitle">{strings.login.subtitle}</p>
+        </div>
+
+        <form className="auth-form" onSubmit={onSubmit} noValidate>
+          <div className="field">
+            <label htmlFor="login-username">{strings.login.username}</label>
+            <input
+              id="login-username"
+              name="username"
+              autoComplete="username"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="login-password">{strings.login.password}</label>
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
           </div>
 
-          <div className="auth-aside-copy">
-            <p className="auth-headline">{strings.login.headline}</p>
-            <p>{strings.login.aside}</p>
-          </div>
+          {error ? (
+            <p className="error-line" role="alert">
+              {error}
+            </p>
+          ) : null}
 
-          <ul className="auth-highlights">
-            {highlights.map((highlight) => (
-              <li key={highlight.title}>
-                <Icon name="check-circle" size={17} className="auth-highlight-icon" />
-                <div>
-                  <span>{highlight.title}</span>
-                  <p>{highlight.body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </aside>
+          <Button type="submit" variant="primary" className="auth-submit" disabled={submitting}>
+            {submitting ? strings.login.submitting : strings.login.submit}
+          </Button>
+        </form>
 
-        <main className="auth-main">
-          <div className="auth-mobile-brand">
-            <div className="brand-mark" aria-hidden="true">
-              <Icon name="kanban" size={17} />
-            </div>
-            <span className="brand-name">{appName}</span>
-          </div>
-
-          <div className="auth-card">
-            <header className="auth-card-header">
-              <h1>{strings.login.title}</h1>
-              <p>{strings.login.subtitle}</p>
-            </header>
-
-            <form onSubmit={onSubmit} noValidate>
-              <div className="field">
-                <label htmlFor="username">{strings.login.username}</label>
-                <input
-                  id="username"
-                  name="username"
-                  autoComplete="username"
-                  autoFocus
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="password">{strings.login.password}</label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-              {error ? (
-                <p className="form-error" role="alert">
-                  {error}
-                </p>
-              ) : null}
-              <button type="submit" className="button button-primary button-block" disabled={submitting}>
-                {submitting ? strings.login.submitting : strings.login.submit}
-              </button>
-            </form>
-
-            <p className="auth-footer">{strings.login.footer}</p>
-          </div>
-        </main>
+        <p className="auth-footer">{strings.login.footer}</p>
       </div>
     </div>
   )
