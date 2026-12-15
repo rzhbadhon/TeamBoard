@@ -1,2 +1,0 @@
-gofmt -l cmd internal migrations web/embed.go
-(no output - all files are formatted)

@@ -1,8 +1,0 @@
-{
-  "endpoint": "GET /api/v1/tasks?week=2026-12-14",
-  "requests": 300,
-  "statuses": {
-    "200": 300
-  },
-  "elapsedMs": 546
-}

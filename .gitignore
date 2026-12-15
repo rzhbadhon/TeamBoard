@@ -17,8 +17,14 @@ coverage.*
 .env.*
 !.env.example
 
+# Logs
+*.log
+
+# Local design reference material (never part of the repo)
+docs/design/reference/
+
 # Frontend
-web/node_modules/
+node_modules/
 web/dist/*
 !web/dist/.gitkeep
 
@@ -27,3 +33,4 @@ web/dist/*
 .vscode/
 .DS_Store
 Thumbs.db
+docs/audit/
