@@ -72,5 +72,9 @@ After that, manage people from the **People** page in the UI.
 ## Development demo data
 
 `teamboard seed` (or `task seed`) inserts fake demo teams (Development,
-Interns, Operations) and six fake accounts covering every role. All demo
-accounts share the password `DemoPass1234`. Never use seed data in production.
+Interns, Operations) and six fake accounts covering every role. Each new
+account gets a random password that is printed once; nothing is fixed in the
+source. The command refuses to run when `TEAMBOARD_ENV=production`, and the
+server logs a warning at startup if demo accounts are found in a production
+database. `teamboard dev-reset` (development only) wipes and re-seeds the
+local database.

@@ -62,7 +62,7 @@ the single binary. Docs, CI, Dependabot and the open-source files are in place.
 
 1. `git clone https://github.com/rzhbadhon/TeamBoard.git`, `cd TeamBoard`, `copy .env.example .env`, `npm --prefix web install`.
 2. `go run ./cmd/teamboard seed` (or `task seed`), then `task dev`.
-3. Open <http://localhost:5173>; log in as `admin`, `lead`, `member`, `intern`, `ops` or `viewer` with `DemoPass1234`.
+3. Open <http://localhost:5173>; log in as `admin`, `lead`, `member`, `intern`, `ops` or `viewer` with the passwords printed by `teamboard seed`.
 4. As `admin`: People (add/edit/reset/disable), Teams (create/rename). Other roles land on their home placeholder and get 403 from admin endpoints.
 5. API-only: `http://localhost:8080/healthz` and `/api/v1/meta`.
 

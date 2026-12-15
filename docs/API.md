@@ -47,7 +47,7 @@ this API and the React frontend.
 ### POST /api/v1/auth/login
 
 ```json
-{ "username": "lead", "password": "DemoPass1234" }
+{ "username": "lead", "password": "<the password printed by `teamboard seed`>" }
 ```
 
 → `200`

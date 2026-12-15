@@ -88,11 +88,13 @@ Tests cover both the allowed and the forbidden case for each rule.
 
 ## Frontend
 
-React 19 + Vite + TypeScript + plain CSS. Design tokens live in
-`web/src/styles/tokens.css`; all user-facing strings live in
+React 19 + Vite + TypeScript + plain CSS. Design tokens (every colour,
+radius, shadow, space step and type size) live in `web/src/styles/tokens.css`
+and are the only place a colour value may appear; shared UI components live in
+`web/src/components/ui/`. All user-facing strings live in
 `web/src/i18n/strings.ts` so translations can be added later. Fonts (Inter,
-Space Grotesk, Noto Sans Bengali) are self-hosted through `@fontsource`
-packages, never a CDN.
+Noto Sans Bengali) are self-hosted through `@fontsource` packages, never a
+CDN. Icons are lucide-react at 18px, stroke 1.75.
 
 - **Dev:** `npm run dev` serves the app on :5173 and proxies `/api` and
   `/healthz` to the Go server on :8080.
@@ -174,6 +176,12 @@ production with secure cookies.
 - `scripts/preflight.sh` performs read-only checks; `scripts/e2e-deploy.sh`
   exercises install → admin → login → API write → backup in a clean Linux
   container on CI.
+- `teamboard serve --pprof 127.0.0.1:6060` (refused in production) exposes Go
+  pprof for local profiling; a soak test keeps the dashboard heap under 40 MB
+  after 5,000 requests.
+- `teamboard seed` refuses to run in production and prints a random password
+  per demo account once; `teamboard dev-reset` (development only) wipes and
+  re-seeds the local database.
 
 ## Testing
 

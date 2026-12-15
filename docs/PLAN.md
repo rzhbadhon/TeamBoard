@@ -6,7 +6,7 @@
 
 ## 0. Rules for the agent (read first, follow always)
 
-1. You build **Teamboard**, an open-source, self-hosted, lightweight team task manager, **phase by phase**.
+1. You build **Teamboard**, a source-available, self-hosted, lightweight team task manager, **phase by phase**.
 2. I start a phase by writing `Phase 1`, `Phase 2`, ... Do **only** that phase, then stop.
 3. Inside a phase, **never stop and never ask questions**. If something is unclear, pick the simplest sensible option, record it under "Decisions" in the report, and continue.
 4. If something fails, fix it yourself. Give up on a task only after 3 genuinely different attempts; record it under "Problems".
@@ -14,7 +14,7 @@
 6. Do not add features that are not in this plan.
 7. Between phases I may paste **Advisor notes**. Apply them first, before new work, and report how.
 8. Before ending a phase, tick every checklist item of that phase in `docs/PLAN.md` (`[ ]` → `[x]`). Items you could not finish stay unticked and go in the report.
-9. This is a **public open-source project**: never commit secrets, real company data, real names, server IPs, passwords, `.env` files, databases or uploads.
+9. This is a **public source-available project**: never commit secrets, real company data, real names, server IPs, passwords, `.env` files, databases or uploads.
 10. Work on Windows with PowerShell. All scripts must also work on Linux/macOS (use Go and `make`-free cross-platform commands; provide both `scripts/*.ps1` and `scripts/*.sh` where scripts are needed).
 11. End every phase with: all checks green, commits pushed, tag `v0.N.0`, then the **phase report** (section 12).
 
@@ -105,7 +105,7 @@ Overdue = due date passed and status ≠ Done.
 
 ---
 
-## 6. Repository layout (open-source ready)
+## 6. Repository layout (source-available, publication ready)
 
 ```
 teamboard/
@@ -159,7 +159,7 @@ teamboard/
 - Semantic versioning; each phase ends with tag `v0.N.0`; `CHANGELOG.md` updated (Keep a Changelog format).
 - Branch per phase: `phase-N` → merged to `main` when green.
 - `.gitattributes` forces LF line endings (Windows dev).
-- License: **AGPL-3.0** by default (keeps hosted forks open). If the owner prefers MIT, change only `LICENSE` and the README badge.
+- License: started as AGPL-3.0; since v1.1.0 the project is source-available under **PolyForm Noncommercial 1.0.0** (commercial use by separate agreement with the author).
 - API is versioned under `/api/v1`, JSON, consistent error shape: `{"error":{"code":"...","message":"..."}}`.
 - Health endpoint: `GET /healthz`.
 
@@ -214,7 +214,7 @@ Tables: `users, teams, sessions, tasks, comments, attachments, activity, announc
 - [x] Frontend embedded into Go binary; dev mode with Vite proxy
 - [x] Each role lands on its home page (placeholder pages allowed only for Phase 2–3 screens)
 - [x] Seed: fake demo users (one per role) and teams Development, Interns, Operations
-- [x] Open-source files: README (badges, screenshot placeholder, quick start), LICENSE, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, templates, `.editorconfig`, `.gitattributes`, `.gitignore`
+- [x] Project files: README (badges, screenshot placeholder, quick start), LICENSE, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, templates, `.editorconfig`, `.gitattributes`, `.gitignore`
 - [x] `Taskfile.yml` tasks: dev, build, test, lint, seed
 - [x] CI workflow: Go lint/vet/test, govulncheck, frontend lint/typecheck/test/build
 - [x] Dependabot config

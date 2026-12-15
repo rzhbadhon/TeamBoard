@@ -54,7 +54,7 @@ approval flow is covered by an HTTP test and wired in the UI.
 ## How to check it myself (Windows)
 
 1. `task seed` (or `go run ./cmd/teamboard seed`), then `task dev`.
-2. Open <http://localhost:5173> and log in with `DemoPass1234`:
+2. Open <http://localhost:5173> and log in with the passwords printed by `teamboard seed`:
    - `lead` → Team board with Development tasks; drag a card between columns; use the person/week filters; create a task with New task.
    - `member` → My week; move a task with the status buttons; open a task to comment.
    - `viewer` → read-only board (team selector, no drag) and comments allowed.

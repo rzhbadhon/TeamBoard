@@ -48,7 +48,7 @@ the tab is visible.
 ## How to check it myself (Windows)
 
 1. `go run ./cmd/teamboard seed`, then `task dev`, open http://localhost:5173.
-2. Log in as `viewer` / `DemoPass1234`: the overview shows four stat cards, team progress bars, a needs-attention list and the announcements feed. Click a stat card → board filtered by that bucket.
+2. Log in as `viewer` with its seeded password: the overview shows four stat cards, team progress bars, a needs-attention list and the announcements feed. Click a stat card → board filtered by that bucket.
 3. As `viewer`, post an announcement to Everyone using the composer.
 4. As `member` or `lead`, see the bell badge in the top bar, open it, click the announcement → it opens the right page and the badge clears.
 5. As `lead`, open the board: announcements appear below the columns; you can post to your own team. A member cannot post.

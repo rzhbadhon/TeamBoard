@@ -56,7 +56,7 @@ the running app instead of the placeholder.
 
 ## How to check it myself (Windows)
 
-1. `task dev`, open http://localhost:5173, log in as `lead` / `DemoPass1234`, open a task and use the Attachments section to upload a PDF or image; download it again, then delete it (confirm dialog).
+1. `task dev`, open http://localhost:5173, log in as `lead` with its seeded password, open a task and use the Attachments section to upload a PDF or image; download it again, then delete it (confirm dialog).
 2. `task backup` → `./data/backup/` holds `teamboard.db`, `uploads/` and `manifest.json`.
 3. `.\bin\teamboard.exe healthcheck` while the server runs → exit code 0.
 4. With Docker installed: `docker compose -f deploy/docker-compose.yml up -d --build`, then open http://localhost:8080.
